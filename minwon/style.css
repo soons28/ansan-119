@@ -26,6 +26,7 @@ body {
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 .app-shell {
@@ -1182,17 +1183,24 @@ body {
     display: block !important;
   }
   .a4-doc {
-    width: 100% !important;
+    width: calc(100% - 2px) !important;
+    max-width: 100% !important;
     min-height: auto !important;
     box-shadow: none !important;
     padding: 0 !important;
-    margin: 0 !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
   }
   .doc-header {
+    width: 100% !important;
     margin-bottom: 10px !important;
     padding-bottom: 8px !important;
+    box-sizing: border-box !important;
   }
   .doc-table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    word-break: break-word !important;
     margin-bottom: 10px !important;
     font-size: 12px !important;
   }
