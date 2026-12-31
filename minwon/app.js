@@ -53,7 +53,7 @@ async function toggleAdminMode() {
   const pw = input.trim();
   if (pw === '3686') {
     adminRole = 'master';
-  } else if (pw === '1234' || pw === 'ansan1234') {
+  } else if (pw === 'ansan1234') {
     adminRole = 'office';
   } else {
     alert('비밀번호가 일치하지 않습니다.');
@@ -548,8 +548,8 @@ function openPdfPreview() {
   const photosHtml =
     Array.isArray(item.photos) && item.photos.length > 0
       ? `<div class="doc-photos-grid count-${Math.min(3, item.photos.length)}">${item.photos
-          .map((u, idx) => `<img src="${u}" alt="현장사진 ${idx + 1}" crossorigin="anonymous">`)
-          .join('')}</div>`
+        .map((u, idx) => `<img src="${u}" alt="현장사진 ${idx + 1}" crossorigin="anonymous">`)
+        .join('')}</div>`
       : '첨부된 사진 없음';
 
   document.getElementById('printableDoc').innerHTML = `

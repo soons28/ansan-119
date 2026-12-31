@@ -3,7 +3,7 @@ const { google } = require('googleapis');
 const SPREADSHEET_ID = '1uO9wHuO9c629s54pCfExWHUVdeB-wj1d71p1hRlYkQU';
 const SHEET_TITLE = '관리소민원';
 const MASTER_PASSWORDS = ['3686'];
-const OFFICE_PASSWORDS = ['1234', 'ansan1234'];
+const OFFICE_PASSWORDS = ['ansan1234'];
 const VALID_STATUSES = ['접수대기', '확인중', '처리중', '처리완료', '보류'];
 
 function getRole(pw) {
