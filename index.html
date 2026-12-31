@@ -7,58 +7,51 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;800;900&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f8fafc;
-      --card-bg: rgba(255, 255, 255, 0.85);
-      --card-border: rgba(0, 0, 0, 0.06);
+      --bg: #f4f6fb;
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
       --text: #0f172a;
       --text-light: #64748b;
-      --primary-gradient-1: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-      --primary-gradient-2: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
-      --primary-gradient-3: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%);
-      --primary-gradient-4: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      --hover-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+      --primary: #2563eb;
+      --hover-shadow: 0 18px 36px rgba(15, 23, 42, 0.08);
     }
 
+    * {
+      box-sizing: border-box;
+    }
 
     body {
-      font-family: 'Noto Sans KR', 'Outfit', 'Inter', sans-serif;
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
       margin: 0;
       padding: 0;
       color: var(--text);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       min-height: 100vh;
       max-width: 100vw;
       overflow-x: hidden;
       overflow-wrap: break-word;
-      background: linear-gradient(-45deg, #e0f2fe, #ccfbf1, #fef3c7, #f8fafc);
-      background-size: 400% 400%;
-      animation: gradientBG 15s ease infinite;
-    }
-
-    @keyframes gradientBG {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(at 15% 10%, rgba(37, 99, 235, 0.08) 0px, transparent 45%),
+        radial-gradient(at 85% 15%, rgba(16, 185, 129, 0.07) 0px, transparent 40%),
+        radial-gradient(at 50% 90%, rgba(99, 102, 241, 0.06) 0px, transparent 45%);
     }
 
     .container {
-      max-width: 1400px;
+      max-width: 1280px;
       width: 100%;
-      padding: 40px 20px;
-      box-sizing: border-box;
+      padding: 40px 20px 56px;
       text-align: center;
       z-index: 2;
-      overflow: hidden;
     }
 
     .split-layout {
       display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      gap: 28px;
-      margin-top: 20px;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 24px;
+      margin-top: 12px;
       align-items: start;
     }
 
@@ -69,21 +62,20 @@
     .notice-section {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 24px;
-      padding: 32px;
+      border-radius: 22px;
+      padding: 28px;
       text-align: left;
-      backdrop-filter: blur(20px);
-      box-sizing: border-box;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
       min-width: 0;
-      word-break: break-all;
+      word-break: break-word;
     }
 
     .portal-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 18px;
+      gap: 14px;
     }
-    
+
     .portal-grid > * {
       min-width: 0;
     }
@@ -207,109 +199,131 @@
     .portal-card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 24px;
-      padding: 36px 28px;
-      text-align: center;
+      border-radius: 20px;
+      padding: 22px 20px;
+      text-align: left;
       text-decoration: none;
       color: var(--text);
-      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: all 0.22s ease;
       display: flex;
       flex-direction: column;
-      align-items: center;
       justify-content: space-between;
-      min-height: 310px;
-      height: 100%;
-      box-sizing: border-box;
-      backdrop-filter: blur(20px);
       position: relative;
       overflow: hidden;
       cursor: pointer;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
     }
 
-    .portal-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, transparent 100%);
-      opacity: 1;
-      transition: opacity 0.3s;
+    .portal-card.featured-live {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0ea5e9 100%);
+      color: #ffffff;
+      border: none;
+      padding: 28px 26px;
+      box-shadow: 0 16px 36px rgba(37, 99, 235, 0.24);
     }
 
-    .portal-card:hover {
-      transform: translateY(-8px);
-      border-color: rgba(0, 0, 0, 0.1);
-      box-shadow: var(--hover-shadow);
+    .portal-card.featured-live:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 22px 44px rgba(37, 99, 235, 0.32);
     }
 
-    .portal-card.type-1:hover {
-      box-shadow: 0 20px 40px rgba(99, 102, 241, 0.15);
+    .portal-card.featured-live .card-content h2 {
+      color: #ffffff;
+      font-size: 22px;
+      margin-bottom: 8px;
     }
 
-    .portal-card.type-2:hover {
-      box-shadow: 0 20px 40px rgba(236, 72, 153, 0.15);
+    .portal-card.featured-live .card-content p {
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 14px;
     }
 
-    .portal-card.type-3:hover {
-      box-shadow: 0 20px 40px rgba(14, 165, 233, 0.15);
+    .portal-card.featured-live .card-footer {
+      background: #ffffff;
+      color: #1d4ed8;
+      border: none;
+      margin-top: 18px;
+      align-self: flex-start;
+      padding: 10px 18px;
+      font-size: 14px;
     }
 
-    .portal-card.type-4:hover {
-      box-shadow: 0 20px 40px rgba(16, 185, 129, 0.15);
+    .portal-card.closed-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      opacity: 0.78;
     }
 
-    .card-top {
+    .portal-card.closed-card:hover {
+      opacity: 0.92;
+      background: #f1f5f9;
+    }
+
+    .card-header-row {
       display: flex;
-      flex-direction: column;
+      justify-content: space-between;
       align-items: center;
+      margin-bottom: 14px;
       width: 100%;
     }
 
     .card-icon {
-      width: 58px;
-      height: 58px;
-      border-radius: 18px;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 26px;
-      margin: 0 auto 20px auto;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      font-size: 20px;
+      background: #e2e8f0;
+      color: #475569;
     }
 
-    .type-1 .card-icon {
-      background: var(--primary-gradient-1);
+    .featured-live .card-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      font-size: 24px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
     }
 
-    .type-2 .card-icon {
-      background: var(--primary-gradient-2);
+    .status-pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
     }
 
-    .type-3 .card-icon {
-      background: var(--primary-gradient-3);
+    .status-pill.live {
+      background: #dcfce7;
+      color: #15803d;
     }
 
-    .type-4 .card-icon {
-      background: var(--primary-gradient-4);
+    .status-pill.closed {
+      background: #e2e8f0;
+      color: #64748b;
     }
 
     .card-content {
-      text-align: center;
+      text-align: left;
     }
 
     .card-content h2 {
-      margin: 0 0 12px 0;
-      font-size: 19.5px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
+      margin: 0 0 6px 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
       line-height: 1.35;
     }
 
     .card-content p {
       margin: 0;
-      font-size: 13.5px;
+      font-size: 12.8px;
       color: var(--text-light);
-      line-height: 1.6;
-      font-weight: 300;
+      line-height: 1.55;
+      font-weight: 400;
       word-break: break-word;
     }
 
@@ -318,42 +332,15 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 700;
-      margin-top: 20px;
-      padding: 8px 18px;
-      border-radius: 20px;
-      background: rgba(99, 102, 241, 0.05);
-      border: 1px solid rgba(99, 102, 241, 0.1);
-      color: #6366f1;
-      transition: all 0.25s ease;
-    }
-
-    .type-2 .card-footer {
-      background: rgba(236, 72, 153, 0.05);
-      border: 1px solid rgba(236, 72, 153, 0.1);
-      color: #ec4899;
-    }
-
-    .type-3 .card-footer {
-      background: rgba(14, 165, 233, 0.05);
-      border: 1px solid rgba(14, 165, 233, 0.1);
-      color: #0ea5e9;
-    }
-
-    .type-4 .card-footer {
-      background: rgba(16, 185, 129, 0.05);
-      border: 1px solid rgba(16, 185, 129, 0.1);
-      color: #10b981;
-    }
-
-    .portal-card.type-1:hover .card-footer { background: #6366f1; color: #ffffff; border-color: transparent; }
-    .portal-card.type-2:hover .card-footer { background: #ec4899; color: #ffffff; border-color: transparent; }
-    .portal-card.type-3:hover .card-footer { background: #0ea5e9; color: #ffffff; border-color: transparent; }
-    .portal-card.type-4:hover .card-footer { background: #10b981; color: #ffffff; border-color: transparent; }
-
-    .card-footer span {
-      margin-right: 4px;
+      margin-top: 14px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: #e2e8f0;
+      color: #64748b;
+      align-self: flex-start;
+      transition: all 0.2s ease;
     }
 
     footer {
@@ -409,96 +396,15 @@
         </div>
       </div>
 
-      <!-- 🛠️ 우측: 작성기 메뉴 그리드 -->
+      <!-- 🛠️ 우측: 서비스 메뉴 그리드 -->
       <div class="portal-grid">
-        <!-- 카드 1: 채권신고 취하서 -->
-        <a href="withdrawal/" class="portal-card type-1">
-          <div class="card-top">
-            <div class="card-icon">🖨️</div>
-            <div class="card-content">
-              <h2>채권신고 취하서 작성기</h2>
-              <p>시부인표 데이터를 활용하여 채권자 정보를 실시간으로 조회하고 인쇄 서식 위에 자동으로 작성하여 출력합니다.</p>
+        <!-- 운영중: 관리소 민원접수 -->
+        <a href="minwon/" class="portal-card featured-live">
+          <div>
+            <div class="card-header-row">
+              <div class="card-icon">🏢</div>
+              <span class="status-pill live">● 운영중</span>
             </div>
-          </div>
-          <div class="card-footer">
-            <span>작성기 실행하기</span> &rarr;
-          </div>
-        </a>
-
-        <!-- 카드 2: 소집동의서 -->
-        <a href="consent/" onclick="alert('제출이 마감되었습니다.'); return false;" class="portal-card type-2">
-          <div class="card-top">
-            <div class="card-icon">📧</div>
-            <div class="card-content">
-              <h2>소집동의서(위임장) 작성기</h2>
-              <p>임시총회 위임장 서식을 직접 입력하여 실시간으로 PDF를 채워넣고, 인쇄 및 이메일 전송 기능을 활용합니다.</p>
-            </div>
-          </div>
-          <div class="card-footer">
-            <span>작성기 실행하기</span> &rarr;
-          </div>
-        </a>
-
-        <!-- 카드 3: 내용증명 답변서 및 연명부 -->
-        <a href="complaint/" onclick="alert('제출이 마감되었습니다.'); return false;" class="portal-card type-3">
-          <div class="card-top">
-            <div class="card-icon">🛡️</div>
-            <div class="card-content">
-              <h2>내용증명 및 연명부 작성기</h2>
-              <p>관리비 미납 독촉에 대한 단체 답변서를 실시간으로 검토하고, 동의 서명을 수집하여 연명부를 즉시 인쇄합니다.</p>
-            </div>
-          </div>
-          <div class="card-footer">
-            <span>작성기 실행하기</span> &rarr;
-          </div>
-        </a>
-
-        <!-- 카드 4: 시청제출 탄원서 및 연명부 -->
-        <a href="petition/" onclick="alert('제출이 마감되었습니다.'); return false;" class="portal-card type-4">
-          <div class="card-top">
-            <div class="card-icon">✍️</div>
-            <div class="card-content">
-              <h2>시청제출 탄원서 작성기</h2>
-              <p>안산유통상가 정상화 촉구 및 집회소집허가를 위한 탄원 서식을 자동으로 채우고, 자필 서명을 받아 연명부를 생성합니다.</p>
-            </div>
-          </div>
-          <div class="card-footer">
-            <span>작성기 실행하기</span> &rarr;
-          </div>
-        </a>
-
-        <!-- 카드 5: 법원제출 탄원서 및 연명부 -->
-        <a href="petition-court/" onclick="openPetitionCourt(event)" class="portal-card type-1">
-          <div class="card-top">
-            <div class="card-icon">⚖️</div>
-            <div class="card-content">
-              <h2>법원제출 탄원서 작성기</h2>
-              <p>임시관리인 선임결정 취소를 촉구하는 법원 제출용 탄원 서식을 작성하고, 자필 서명을 받아 연명부를 생성합니다.</p>
-            </div>
-          </div>
-          <div class="card-footer">
-            <span>작성기 실행하기</span> &rarr;
-          </div>
-        </a>
-
-        <!-- 카드 6: 법원제출 탄원서 (개인별 미리보기 & PDF 다운로드) -->
-        <a href="petition-court-paper/" class="portal-card type-2">
-          <div class="card-top">
-            <div class="card-icon">📄</div>
-            <div class="card-content">
-              <h2>법원제출 탄원서 다운로드</h2>
-              <p>전자서명 없이 1페이지 법원 탄원서 양식을 실시간 미리보고, 인적사항을 채워 PDF 다운로드 및 A4 인쇄합니다.</p>
-            </div>
-          </div>
-          <div class="card-footer">
-            <span>양식/다운로드 실행</span> &rarr;
-          </div>
-        </a>
-
-        <!-- 카드 7: 관리소 민원접수 (아파트너형) -->
-        <a href="minwon/" class="portal-card type-3" style="grid-column: 1 / -1;">
-          <div class="card-top">
-            <div class="card-icon">🏢</div>
             <div class="card-content">
               <h2>관리소 민원접수 (스마트 민원센터)</h2>
               <p>전기·누수·공용시설·주차 등 상가 불편사항을 사진과 함께 간편하게 접수하고, 처리현황 및 관리소 답변을 실시간으로 확인합니다.</p>
@@ -507,6 +413,96 @@
           <div class="card-footer">
             <span>민원 접수 · 현황 보기</span> &rarr;
           </div>
+        </a>
+
+        <!-- 마감: 채권신고 취하서 -->
+        <a href="withdrawal/" onclick="alert('제출이 마감되었습니다.'); return false;" class="portal-card closed-card">
+          <div>
+            <div class="card-header-row">
+              <div class="card-icon">🖨️</div>
+              <span class="status-pill closed">제출마감</span>
+            </div>
+            <div class="card-content">
+              <h2>채권신고 취하서 작성기</h2>
+              <p>시부인표 데이터를 활용한 채권자 정보 조회 및 취하서 서식 출력 서비스입니다.</p>
+            </div>
+          </div>
+          <div class="card-footer">제출 마감됨</div>
+        </a>
+
+        <!-- 마감: 소집동의서 -->
+        <a href="consent/" onclick="alert('제출이 마감되었습니다.'); return false;" class="portal-card closed-card">
+          <div>
+            <div class="card-header-row">
+              <div class="card-icon">📧</div>
+              <span class="status-pill closed">제출마감</span>
+            </div>
+            <div class="card-content">
+              <h2>소집동의서(위임장) 작성기</h2>
+              <p>임시총회 위임장 서식을 입력하여 PDF 생성 및 제출하는 서비스입니다.</p>
+            </div>
+          </div>
+          <div class="card-footer">제출 마감됨</div>
+        </a>
+
+        <!-- 마감: 내용증명 답변서 -->
+        <a href="complaint/" onclick="alert('제출이 마감되었습니다.'); return false;" class="portal-card closed-card">
+          <div>
+            <div class="card-header-row">
+              <div class="card-icon">🛡️</div>
+              <span class="status-pill closed">제출마감</span>
+            </div>
+            <div class="card-content">
+              <h2>내용증명 및 연명부 작성기</h2>
+              <p>관리비 미납 독촉에 대한 단체 답변서 검토 및 동의 연명부 작성 서비스입니다.</p>
+            </div>
+          </div>
+          <div class="card-footer">제출 마감됨</div>
+        </a>
+
+        <!-- 마감: 시청제출 탄원서 -->
+        <a href="petition/" onclick="alert('제출이 마감되었습니다.'); return false;" class="portal-card closed-card">
+          <div>
+            <div class="card-header-row">
+              <div class="card-icon">✍️</div>
+              <span class="status-pill closed">제출마감</span>
+            </div>
+            <div class="card-content">
+              <h2>시청제출 탄원서 작성기</h2>
+              <p>안산유통상가 정상화 촉구 및 집회소집허가를 위한 탄원 서명 서비스입니다.</p>
+            </div>
+          </div>
+          <div class="card-footer">제출 마감됨</div>
+        </a>
+
+        <!-- 마감: 법원제출 탄원서 -->
+        <a href="petition-court/" onclick="alert('제출이 마감되었습니다.'); return false;" class="portal-card closed-card">
+          <div>
+            <div class="card-header-row">
+              <div class="card-icon">⚖️</div>
+              <span class="status-pill closed">제출마감</span>
+            </div>
+            <div class="card-content">
+              <h2>법원제출 탄원서 작성기</h2>
+              <p>임시관리인 선임결정 취소를 촉구하는 법원 제출용 탄원 서명 서비스입니다.</p>
+            </div>
+          </div>
+          <div class="card-footer">제출 마감됨</div>
+        </a>
+
+        <!-- 마감: 법원제출 탄원서 다운로드 -->
+        <a href="petition-court-paper/" onclick="alert('제출이 마감되었습니다.'); return false;" class="portal-card closed-card">
+          <div>
+            <div class="card-header-row">
+              <div class="card-icon">📄</div>
+              <span class="status-pill closed">제출마감</span>
+            </div>
+            <div class="card-content">
+              <h2>법원제출 탄원서 다운로드</h2>
+              <p>1페이지 법원 탄원서 양식을 미리보고 인적사항을 채워 출력하는 서비스입니다.</p>
+            </div>
+          </div>
+          <div class="card-footer">제출 마감됨</div>
         </a>
       </div>
     </div>
