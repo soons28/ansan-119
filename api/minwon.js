@@ -1,6 +1,7 @@
 const { google } = require('googleapis');
 
 const SPREADSHEET_ID = '1uO9wHuO9c629s54pCfExWHUVdeB-wj1d71p1hRlYkQU';
+const BOARD_SPREADSHEET_ID = '1VNBJIelsZbX9A0HOcROcnVAwlqZeI0j3pIklwkk9NVA';
 const SHEET_TITLE = '관리소민원';
 const BOARD_SHEET_TITLE = '입점자게시판';
 const MASTER_PASSWORDS = ['3686'];
@@ -315,40 +316,61 @@ function parseJsonArray(raw) {
   }
 }
 
-async function ensureBoardSheet(sheets) {
-  const meta = await sheets.spreadsheets.get({ spreadsheetId: SPREADSHEET_ID });
-  const targetSheet = (meta.data.sheets || []).find(s => s.properties.title === BOARD_SHEET_TITLE);
-  if (targetSheet) return targetSheet;
+function getClientIp(req) {
+  const xff = req.headers['x-forwarded-for'];
+  if (xff) return String(xff).split(',')[0].trim();
+  return req.headers['x-real-ip'] || req.socket?.remoteAddress || 'Unknown IP';
+}
 
-  await sheets.spreadsheets.batchUpdate({
-    spreadsheetId: SPREADSHEET_ID,
-    resource: { requests: [{ addSheet: { properties: { title: BOARD_SHEET_TITLE } } }] }
-  });
-  await sheets.spreadsheets.values.update({
-    spreadsheetId: SPREADSHEET_ID,
-    range: `${BOARD_SHEET_TITLE}!A1:M1`,
-    valueInputOption: 'RAW',
-    resource: {
-      values: [[
-        '글번호', '카테고리', '제목', '내용', '동호수',
-        '작성자', '첨부사진', 'PIN', '좋아요', '댓글',
-        '상단고정', '작성일시', 'IP주소'
-      ]]
-    }
-  });
-  const meta2 = await sheets.spreadsheets.get({ spreadsheetId: SPREADSHEET_ID });
-  return (meta2.data.sheets || []).find(s => s.properties.title === BOARD_SHEET_TITLE);
+async function ensureBoardSheet(sheets) {
+  const meta = await sheets.spreadsheets.get({ spreadsheetId: BOARD_SPREADSHEET_ID });
+  const requests = [];
+  if (meta.data.properties?.title !== '게시판 ip저장') {
+    requests.push({
+      updateSpreadsheetProperties: {
+        properties: { title: '게시판 ip저장' },
+        fields: 'title'
+      }
+    });
+  }
+  const targetSheet = (meta.data.sheets || []).find(s => s.properties.title === BOARD_SHEET_TITLE);
+  if (!targetSheet) {
+    requests.push({ addSheet: { properties: { title: BOARD_SHEET_TITLE } } });
+  }
+  if (requests.length > 0) {
+    await sheets.spreadsheets.batchUpdate({
+      spreadsheetId: BOARD_SPREADSHEET_ID,
+      resource: { requests }
+    });
+  }
+  if (!targetSheet) {
+    await sheets.spreadsheets.values.update({
+      spreadsheetId: BOARD_SPREADSHEET_ID,
+      range: `${BOARD_SHEET_TITLE}!A1:N1`,
+      valueInputOption: 'RAW',
+      resource: {
+        values: [[
+          '글번호', '카테고리', '제목', '내용', '동호수',
+          '작성자', '첨부사진', 'PIN', '좋아요', '댓글',
+          '상단고정', '작성일시', 'IP주소', '게시글링크'
+        ]]
+      }
+    });
+    const meta2 = await sheets.spreadsheets.get({ spreadsheetId: BOARD_SPREADSHEET_ID });
+    return (meta2.data.sheets || []).find(s => s.properties.title === BOARD_SHEET_TITLE);
+  }
+  return targetSheet;
 }
 
 async function handleBoardGet(req, res, sheets) {
-  const meta = await sheets.spreadsheets.get({ spreadsheetId: SPREADSHEET_ID });
+  const meta = await sheets.spreadsheets.get({ spreadsheetId: BOARD_SPREADSHEET_ID });
   const targetSheet = (meta.data.sheets || []).find(s => s.properties.title === BOARD_SHEET_TITLE);
   if (!targetSheet) {
     return res.status(200).json({ success: true, posts: [] });
   }
 
   const getRows = await sheets.spreadsheets.values.get({
-    spreadsheetId: SPREADSHEET_ID,
+    spreadsheetId: BOARD_SPREADSHEET_ID,
     range: `${BOARD_SHEET_TITLE}!A2:L`
   });
   const rows = getRows.data.values || [];
@@ -384,7 +406,7 @@ async function handleBoardSave(req, res, sheets) {
   const datePart = timestampStr.slice(0, 10).replace(/-/g, '');
 
   const getRows = await sheets.spreadsheets.values.get({
-    spreadsheetId: SPREADSHEET_ID,
+    spreadsheetId: BOARD_SPREADSHEET_ID,
     range: `${BOARD_SHEET_TITLE}!A2:A`
   });
   const existingIds = (getRows.data.values || []).map(r => r[0] || '');
@@ -392,19 +414,20 @@ async function handleBoardSave(req, res, sheets) {
   const count = existingIds.filter(id => id.startsWith(prefix)).length + 1;
   const postId = `${prefix}${String(count).padStart(3, '0')}`;
 
-  const clientIp = req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'Unknown IP';
+  const clientIp = getClientIp(req);
   const safePhotos = Array.isArray(photos) ? photos.slice(0, 3) : [];
   const isStaffUser = isStaff(getRole(adminPw));
+  const postUrl = `https://ansan-admin-portal.vercel.app/?post=${postId}`;
 
   await sheets.spreadsheets.values.append({
-    spreadsheetId: SPREADSHEET_ID,
+    spreadsheetId: BOARD_SPREADSHEET_ID,
     range: `${BOARD_SHEET_TITLE}!A2`,
     valueInputOption: 'RAW',
     resource: {
       values: [[
         postId, String(category).trim(), String(title).trim(), String(content).trim(),
         String(unitNo).trim(), String(author).trim(), JSON.stringify(safePhotos),
-        String(pin).trim(), 0, '[]', isStaffUser ? 'Y' : 'N', timestampStr, clientIp
+        String(pin).trim(), 0, '[]', isStaffUser ? 'Y' : 'N', timestampStr, clientIp, postUrl
       ]]
     }
   });
@@ -415,7 +438,7 @@ async function handleBoardSave(req, res, sheets) {
 async function handleBoardLike(body, res, sheets) {
   const id = String(body.id || '').trim();
   const getRows = await sheets.spreadsheets.values.get({
-    spreadsheetId: SPREADSHEET_ID,
+    spreadsheetId: BOARD_SPREADSHEET_ID,
     range: `${BOARD_SHEET_TITLE}!A2:I`
   });
   const rows = getRows.data.values || [];
@@ -425,7 +448,7 @@ async function handleBoardLike(body, res, sheets) {
   const rowNumber = idx + 2;
   const nextLikes = (parseInt(rows[idx][8] || '0', 10) || 0) + 1;
   await sheets.spreadsheets.values.update({
-    spreadsheetId: SPREADSHEET_ID,
+    spreadsheetId: BOARD_SPREADSHEET_ID,
     range: `${BOARD_SHEET_TITLE}!I${rowNumber}`,
     valueInputOption: 'RAW',
     resource: { values: [[nextLikes]] }
@@ -439,7 +462,7 @@ async function handleBoardComment(body, res, sheets) {
     return res.status(400).json({ success: false, message: '작성자와 댓글 내용을 입력해주세요.' });
   }
   const getRows = await sheets.spreadsheets.values.get({
-    spreadsheetId: SPREADSHEET_ID,
+    spreadsheetId: BOARD_SPREADSHEET_ID,
     range: `${BOARD_SHEET_TITLE}!A2:J`
   });
   const rows = getRows.data.values || [];
@@ -458,7 +481,7 @@ async function handleBoardComment(body, res, sheets) {
   comments.push(newComment);
 
   await sheets.spreadsheets.values.update({
-    spreadsheetId: SPREADSHEET_ID,
+    spreadsheetId: BOARD_SPREADSHEET_ID,
     range: `${BOARD_SHEET_TITLE}!J${rowNumber}`,
     valueInputOption: 'RAW',
     resource: { values: [[JSON.stringify(comments)]] }
@@ -472,7 +495,7 @@ async function handleBoardDeleteComment(body, res, sheets) {
     return res.status(403).json({ success: false, message: '관리자만 댓글을 삭제할 수 있습니다.' });
   }
   const getRows = await sheets.spreadsheets.values.get({
-    spreadsheetId: SPREADSHEET_ID,
+    spreadsheetId: BOARD_SPREADSHEET_ID,
     range: `${BOARD_SHEET_TITLE}!A2:J`
   });
   const rows = getRows.data.values || [];
@@ -482,7 +505,7 @@ async function handleBoardDeleteComment(body, res, sheets) {
   const rowNumber = idx + 2;
   const comments = parseJsonArray(rows[idx][9]).filter(c => c.id !== commentId);
   await sheets.spreadsheets.values.update({
-    spreadsheetId: SPREADSHEET_ID,
+    spreadsheetId: BOARD_SPREADSHEET_ID,
     range: `${BOARD_SHEET_TITLE}!J${rowNumber}`,
     valueInputOption: 'RAW',
     resource: { values: [[JSON.stringify(comments)]] }
@@ -496,7 +519,7 @@ async function handleBoardPin(body, res, sheets) {
     return res.status(403).json({ success: false, message: '관리자만 상단 고정을 변경할 수 있습니다.' });
   }
   const getRows = await sheets.spreadsheets.values.get({
-    spreadsheetId: SPREADSHEET_ID,
+    spreadsheetId: BOARD_SPREADSHEET_ID,
     range: `${BOARD_SHEET_TITLE}!A2:K`
   });
   const rows = getRows.data.values || [];
@@ -506,7 +529,7 @@ async function handleBoardPin(body, res, sheets) {
   const rowNumber = idx + 2;
   const nextPin = (rows[idx][10] || 'N').trim() === 'Y' ? 'N' : 'Y';
   await sheets.spreadsheets.values.update({
-    spreadsheetId: SPREADSHEET_ID,
+    spreadsheetId: BOARD_SPREADSHEET_ID,
     range: `${BOARD_SHEET_TITLE}!K${rowNumber}`,
     valueInputOption: 'RAW',
     resource: { values: [[nextPin]] }
@@ -522,7 +545,7 @@ async function handleBoardDelete(body, res, sheets) {
   const targetSheet = await ensureBoardSheet(sheets);
 
   const getRows = await sheets.spreadsheets.values.get({
-    spreadsheetId: SPREADSHEET_ID,
+    spreadsheetId: BOARD_SPREADSHEET_ID,
     range: `${BOARD_SHEET_TITLE}!A2:H`
   });
   const rows = getRows.data.values || [];
@@ -536,7 +559,7 @@ async function handleBoardDelete(body, res, sheets) {
 
   const rowIndexZeroBased = idx + 1;
   await sheets.spreadsheets.batchUpdate({
-    spreadsheetId: SPREADSHEET_ID,
+    spreadsheetId: BOARD_SPREADSHEET_ID,
     resource: {
       requests: [{
         deleteDimension: {

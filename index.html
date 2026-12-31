@@ -1365,6 +1365,10 @@
         if (!data.success) throw new Error(data.message);
         boardPosts = data.posts || [];
         renderBoardPosts();
+        const targetPostId = new URLSearchParams(window.location.search).get('post');
+        if (targetPostId) {
+          openBoardDetail(targetPostId);
+        }
       } catch (err) {
         container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:#dc2626; font-size:13.5px;">게시판을 불러오지 못했습니다.</div>`;
       }
