@@ -170,14 +170,14 @@ async function handleSave(req, res, sheets) {
     });
     await sheets.spreadsheets.values.update({
       spreadsheetId: SPREADSHEET_ID,
-      range: `${SHEET_TITLE}!A1:Q1`,
+      range: `${SHEET_TITLE}!A1:R1`,
       valueInputOption: 'RAW',
       resource: {
         values: [[
           '접수번호', '민원유형', '제목', '내용', '발생위치',
           '동호수', '작성자', '연락처', '첨부사진', '비공개여부',
           'PIN', '처리상태', '관리소답변', '담당자', '접수일시',
-          '처리일시', 'IP주소'
+          '처리일시', 'IP주소', '사용기기'
         ]]
       }
     });
@@ -194,7 +194,8 @@ async function handleSave(req, res, sheets) {
   const todayCount = existingIds.filter(id => id.startsWith(todayPrefix)).length + 1;
   const receiptId = `${todayPrefix}${String(todayCount).padStart(3, '0')}`;
 
-  const clientIp = req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'Unknown IP';
+  const clientIp = getClientIp(req);
+  const clientDevice = getClientDevice(req);
   const safePhotos = Array.isArray(photos) ? photos.slice(0, 3) : [];
 
   await sheets.spreadsheets.values.append({
@@ -206,7 +207,7 @@ async function handleSave(req, res, sheets) {
         receiptId, String(category).trim(), String(title).trim(), String(content).trim(),
         String(location).trim(), String(unitNo).trim(), String(author).trim(), String(phone).trim(),
         JSON.stringify(safePhotos), isPrivate ? 'Y' : 'N', String(pin).trim(),
-        '접수대기', '', '', timestampStr, timestampStr, clientIp
+        '접수대기', '', '', timestampStr, timestampStr, clientIp, clientDevice
       ]]
     }
   });
@@ -322,6 +323,10 @@ function getClientIp(req) {
   return req.headers['x-real-ip'] || req.socket?.remoteAddress || 'Unknown IP';
 }
 
+function getClientDevice(req) {
+  return req.headers['user-agent'] || 'Unknown Device';
+}
+
 async function ensureBoardSheet(sheets) {
   const meta = await sheets.spreadsheets.get({ spreadsheetId: BOARD_SPREADSHEET_ID });
   const requests = [];
@@ -346,13 +351,13 @@ async function ensureBoardSheet(sheets) {
   if (!targetSheet) {
     await sheets.spreadsheets.values.update({
       spreadsheetId: BOARD_SPREADSHEET_ID,
-      range: `${BOARD_SHEET_TITLE}!A1:N1`,
+      range: `${BOARD_SHEET_TITLE}!A1:O1`,
       valueInputOption: 'RAW',
       resource: {
         values: [[
           '글번호', '카테고리', '제목', '내용', '동호수',
           '작성자', '첨부사진', 'PIN', '좋아요', '댓글',
-          '상단고정', '작성일시', 'IP주소', '게시글링크'
+          '상단고정', '작성일시', 'IP주소', '게시글링크', '사용기기'
         ]]
       }
     });
@@ -385,7 +390,7 @@ async function handleBoardGet(req, res, sheets) {
       author: r[5] || '',
       photos: parseJsonArray(r[6]),
       likes: parseInt(r[8] || '0', 10) || 0,
-      comments: parseJsonArray(r[9]).map(({ ip, ...rest }) => rest),
+      comments: parseJsonArray(r[9]).map(({ ip, device, ...rest }) => rest),
       isPinned: (r[10] || 'N').trim() === 'Y',
       createdAt: r[11] || ''
     }))
@@ -415,6 +420,7 @@ async function handleBoardSave(req, res, sheets) {
   const postId = `${prefix}${String(count).padStart(3, '0')}`;
 
   const clientIp = getClientIp(req);
+  const clientDevice = getClientDevice(req);
   const safePhotos = Array.isArray(photos) ? photos.slice(0, 3) : [];
   const isStaffUser = isStaff(getRole(adminPw));
   const postUrl = `https://ansan-admin-portal.vercel.app/?post=${postId}`;
@@ -427,7 +433,7 @@ async function handleBoardSave(req, res, sheets) {
       values: [[
         postId, String(category).trim(), String(title).trim(), String(content).trim(),
         String(unitNo).trim(), String(author).trim(), JSON.stringify(safePhotos),
-        String(pin).trim(), 0, '[]', isStaffUser ? 'Y' : 'N', timestampStr, clientIp, postUrl
+        String(pin).trim(), 0, '[]', isStaffUser ? 'Y' : 'N', timestampStr, clientIp, postUrl, clientDevice
       ]]
     }
   });
@@ -477,7 +483,8 @@ async function handleBoardComment(req, res, sheets) {
     unitNo: String(unitNo).trim(),
     text: String(text).trim(),
     createdAt: getKstTimestamp(),
-    ip: getClientIp(req)
+    ip: getClientIp(req),
+    device: getClientDevice(req)
   };
   comments.push(newComment);
 
@@ -487,7 +494,7 @@ async function handleBoardComment(req, res, sheets) {
     valueInputOption: 'RAW',
     resource: { values: [[JSON.stringify(comments)]] }
   });
-  return res.status(200).json({ success: true, comments: comments.map(({ ip, ...rest }) => rest) });
+  return res.status(200).json({ success: true, comments: comments.map(({ ip, device, ...rest }) => rest) });
 }
 
 async function handleBoardDeleteComment(body, res, sheets) {
