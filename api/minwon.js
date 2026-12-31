@@ -181,6 +181,13 @@ async function handleSave(req, res, sheets) {
         ]]
       }
     });
+  } else {
+    await sheets.spreadsheets.values.update({
+      spreadsheetId: SPREADSHEET_ID,
+      range: `${SHEET_TITLE}!R1`,
+      valueInputOption: 'RAW',
+      resource: { values: [['사용기기']] }
+    });
   }
 
   const timestampStr = getKstTimestamp();
@@ -364,6 +371,12 @@ async function ensureBoardSheet(sheets) {
     const meta2 = await sheets.spreadsheets.get({ spreadsheetId: BOARD_SPREADSHEET_ID });
     return (meta2.data.sheets || []).find(s => s.properties.title === BOARD_SHEET_TITLE);
   }
+  await sheets.spreadsheets.values.update({
+    spreadsheetId: BOARD_SPREADSHEET_ID,
+    range: `${BOARD_SHEET_TITLE}!N1:O1`,
+    valueInputOption: 'RAW',
+    resource: { values: [['게시글링크', '사용기기']] }
+  });
   return targetSheet;
 }
 
