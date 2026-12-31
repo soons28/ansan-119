@@ -385,7 +385,7 @@ async function handleBoardGet(req, res, sheets) {
       author: r[5] || '',
       photos: parseJsonArray(r[6]),
       likes: parseInt(r[8] || '0', 10) || 0,
-      comments: parseJsonArray(r[9]),
+      comments: parseJsonArray(r[9]).map(({ ip, ...rest }) => rest),
       isPinned: (r[10] || 'N').trim() === 'Y',
       createdAt: r[11] || ''
     }))
@@ -456,8 +456,8 @@ async function handleBoardLike(body, res, sheets) {
   return res.status(200).json({ success: true, likes: nextLikes });
 }
 
-async function handleBoardComment(body, res, sheets) {
-  const { id, author, unitNo = '', text } = body;
+async function handleBoardComment(req, res, sheets) {
+  const { id, author, unitNo = '', text } = req.body || {};
   if (!id || !author || !text) {
     return res.status(400).json({ success: false, message: '작성자와 댓글 내용을 입력해주세요.' });
   }
@@ -476,7 +476,8 @@ async function handleBoardComment(body, res, sheets) {
     author: String(author).trim(),
     unitNo: String(unitNo).trim(),
     text: String(text).trim(),
-    createdAt: getKstTimestamp()
+    createdAt: getKstTimestamp(),
+    ip: getClientIp(req)
   };
   comments.push(newComment);
 
@@ -486,7 +487,7 @@ async function handleBoardComment(body, res, sheets) {
     valueInputOption: 'RAW',
     resource: { values: [[JSON.stringify(comments)]] }
   });
-  return res.status(200).json({ success: true, comments });
+  return res.status(200).json({ success: true, comments: comments.map(({ ip, ...rest }) => rest) });
 }
 
 async function handleBoardDeleteComment(body, res, sheets) {
@@ -593,7 +594,7 @@ async function handler(req, res) {
       if (action === 'delete') return await handleDelete(body, res, sheets);
       if (action === 'board_save') return await handleBoardSave(req, res, sheets);
       if (action === 'board_like') return await handleBoardLike(body, res, sheets);
-      if (action === 'board_comment') return await handleBoardComment(body, res, sheets);
+      if (action === 'board_comment') return await handleBoardComment(req, res, sheets);
       if (action === 'board_delete_comment') return await handleBoardDeleteComment(body, res, sheets);
       if (action === 'board_pin') return await handleBoardPin(body, res, sheets);
       if (action === 'board_delete') return await handleBoardDelete(body, res, sheets);
