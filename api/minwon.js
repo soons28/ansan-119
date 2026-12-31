@@ -2,8 +2,20 @@ const { google } = require('googleapis');
 
 const SPREADSHEET_ID = '1uO9wHuO9c629s54pCfExWHUVdeB-wj1d71p1hRlYkQU';
 const SHEET_TITLE = '관리소민원';
-const ADMIN_PASSWORDS = ['1234', 'ansan1234'];
+const MASTER_PASSWORDS = ['3686'];
+const OFFICE_PASSWORDS = ['1234', 'ansan1234'];
 const VALID_STATUSES = ['접수대기', '확인중', '처리중', '처리완료', '보류'];
+
+function getRole(pw) {
+  const s = String(pw || '').trim();
+  if (MASTER_PASSWORDS.includes(s)) return 'master';
+  if (OFFICE_PASSWORDS.includes(s)) return 'office';
+  return 'user';
+}
+
+function isStaff(role) {
+  return role === 'master' || role === 'office';
+}
 
 function getAuth() {
   return new google.auth.JWT(
@@ -47,12 +59,13 @@ function getKstTimestamp() {
 
 async function handleGet(req, res, sheets) {
   const adminPw = req.query?.adminPw ? String(req.query.adminPw).trim() : '';
-  const isAdmin = ADMIN_PASSWORDS.includes(adminPw);
+  const role = getRole(adminPw);
+  const isAdmin = isStaff(role);
 
   const meta = await sheets.spreadsheets.get({ spreadsheetId: SPREADSHEET_ID });
   const targetSheet = (meta.data.sheets || []).find(s => s.properties.title === SHEET_TITLE);
   if (!targetSheet) {
-    return res.status(200).json({ success: true, items: [], isAdmin });
+    return res.status(200).json({ success: true, items: [], isAdmin, role });
   }
 
   const getRows = await sheets.spreadsheets.values.get({
@@ -87,14 +100,14 @@ async function handleGet(req, res, sheets) {
     })
     .reverse();
 
-  return res.status(200).json({ success: true, items, isAdmin });
+  return res.status(200).json({ success: true, items, isAdmin, role });
 }
 
 async function handleUnlock(body, res, sheets) {
   const id = String(body.id || '').trim();
   const pin = String(body.pin || '').trim();
   const adminPw = String(body.adminPw || '').trim();
-  const isAdmin = ADMIN_PASSWORDS.includes(adminPw);
+  const isAdmin = isStaff(getRole(adminPw));
 
   const getRows = await sheets.spreadsheets.values.get({
     spreadsheetId: SPREADSHEET_ID,
@@ -201,7 +214,7 @@ async function handleSave(req, res, sheets) {
 
 async function handleUpdate(body, res, sheets) {
   const { id, status, adminReply = '', adminName = '관리사무소', adminPw } = body;
-  if (!ADMIN_PASSWORDS.includes(String(adminPw || '').trim())) {
+  if (!isStaff(getRole(adminPw))) {
     return res.status(403).json({ success: false, message: '관리자 비밀번호가 일치하지 않습니다.' });
   }
   if (!id || !VALID_STATUSES.includes(status)) {
@@ -242,7 +255,8 @@ async function handleDelete(body, res, sheets) {
   if (!id) {
     return res.status(400).json({ success: false, message: '접수번호가 필요합니다.' });
   }
-  const isAdmin = ADMIN_PASSWORDS.includes(String(adminPw).trim());
+  const role = getRole(adminPw);
+  const isMaster = role === 'master';
 
   const meta = await sheets.spreadsheets.get({ spreadsheetId: SPREADSHEET_ID });
   const targetSheet = (meta.data.sheets || []).find(s => s.properties.title === SHEET_TITLE);
@@ -261,8 +275,13 @@ async function handleDelete(body, res, sheets) {
   }
 
   const rowPin = (rows[idx][10] || '').trim();
-  if (!isAdmin && String(pin).trim() !== rowPin) {
-    return res.status(403).json({ success: false, message: '비밀번호가 일치하지 않습니다.' });
+  if (!isMaster) {
+    if (role === 'office') {
+      return res.status(403).json({ success: false, message: '관리소 계정에는 삭제 권한이 없습니다. (마스터 또는 작성자 본인만 삭제 가능)' });
+    }
+    if (!String(pin).trim() || String(pin).trim() !== rowPin) {
+      return res.status(403).json({ success: false, message: '비밀번호가 일치하지 않습니다.' });
+    }
   }
 
   const rowIndexZeroBased = idx + 1;
@@ -309,3 +328,4 @@ async function handler(req, res) {
 }
 
 module.exports = handler;
+

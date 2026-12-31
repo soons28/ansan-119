@@ -16,6 +16,7 @@ const CATEGORY_ICONS = {
 let allMinwon = [];
 let statusFilter = '전체';
 let adminPw = '';
+let adminRole = 'user'; // 'user' | 'office' | 'master'
 let isAdminMode = false;
 let pendingPhotos = []; // { dataUrl, file }
 let currentDetailItem = null;
@@ -40,22 +41,29 @@ function switchTab(tab) {
 async function toggleAdminMode() {
   if (isAdminMode) {
     isAdminMode = false;
+    adminRole = 'user';
     adminPw = '';
     document.getElementById('adminToggleBtn').classList.remove('active');
     document.getElementById('adminToggleText').innerText = '관리소 모드';
     await fetchMinwonList();
     return;
   }
-  const input = prompt('관리소 관리자 비밀번호를 입력하세요:');
+  const input = prompt('관리소 또는 마스터 비밀번호를 입력하세요:');
   if (!input) return;
-  if (input.trim() !== '1234' && input.trim() !== 'ansan1234') {
+  const pw = input.trim();
+  if (pw === '3686') {
+    adminRole = 'master';
+  } else if (pw === '1234' || pw === 'ansan1234') {
+    adminRole = 'office';
+  } else {
     alert('비밀번호가 일치하지 않습니다.');
     return;
   }
-  adminPw = input.trim();
+  adminPw = pw;
   isAdminMode = true;
   document.getElementById('adminToggleBtn').classList.add('active');
-  document.getElementById('adminToggleText').innerText = '관리소 인증됨';
+  document.getElementById('adminToggleText').innerText =
+    adminRole === 'master' ? '마스터 인증됨' : '관리소 인증됨';
   await fetchMinwonList();
   switchTab('list');
 }
@@ -423,18 +431,21 @@ function renderDetailModal(item) {
   document.getElementById('detailReplyText').innerText =
     item.adminReply || '담당자 확인 대기중입니다.';
 
-  // Admin panel & Print button
+  // Admin panel, Print button & Delete permission (office cannot delete)
   const adminPanel = document.getElementById('adminActionPanel');
   const printBtn = document.getElementById('adminPrintBtn');
+  const deleteBtn = document.getElementById('deleteMinwonBtn');
   if (isAdminMode) {
     adminPanel.style.display = 'block';
     if (printBtn) printBtn.style.display = 'inline-block';
+    if (deleteBtn) deleteBtn.style.display = adminRole === 'master' ? 'inline-block' : 'none';
     document.getElementById('adminStatusSelect').value = item.status || '접수대기';
     document.getElementById('adminNameInput').value = item.adminName || '관리사무소';
     document.getElementById('adminReplyInput').value = item.adminReply || '';
   } else {
     adminPanel.style.display = 'none';
     if (printBtn) printBtn.style.display = 'none';
+    if (deleteBtn) deleteBtn.style.display = 'inline-block';
   }
 }
 
@@ -472,8 +483,12 @@ async function saveAdminUpdate() {
 
 async function deleteCurrentMinwon() {
   if (!currentDetailItem) return;
+  if (adminRole === 'office') {
+    alert('관리소 계정에는 삭제 권한이 없습니다. (마스터 또는 작성자 본인만 삭제 가능)');
+    return;
+  }
   let pin = currentDetailItem._pin || '';
-  if (!isAdminMode && !pin) {
+  if (adminRole !== 'master' && !pin) {
     pin = prompt('민원을 삭제하려면 접수 시 입력한 비밀번호 4자리를 입력하세요:');
     if (!pin) return;
   } else if (!confirm('이 민원을 삭제하시겠습니까?')) {
@@ -488,7 +503,7 @@ async function deleteCurrentMinwon() {
         action: 'delete',
         id: currentDetailItem.id,
         pin: pin.trim(),
-        adminPw: isAdminMode ? adminPw : ''
+        adminPw: adminRole === 'master' ? adminPw : ''
       })
     });
     const data = await res.json();
