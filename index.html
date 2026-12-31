@@ -640,6 +640,7 @@
       background: #f8fafc;
       border-radius: 10px;
       border: 1px solid #e2e8f0;
+      cursor: zoom-in;
     }
 
     .board-comments-box {
@@ -996,6 +997,12 @@
         </form>
       </div>
     </div>
+  </div>
+
+  <!-- 🔍 게시판 사진 확대 라이트박스 -->
+  <div id="boardLightboxModal" class="board-modal-backdrop" onclick="closeBoardModal('boardLightboxModal')" style="z-index: 10000; background: rgba(0, 0, 0, 0.85);">
+    <button type="button" onclick="closeBoardModal('boardLightboxModal')" style="position:fixed; top:20px; right:24px; width:40px; height:40px; border-radius:50%; border:none; background:rgba(255,255,255,0.2); color:#fff; font-size:20px; cursor:pointer;">✕</button>
+    <img id="boardLightboxImg" src="" alt="확대 사진" onclick="event.stopPropagation()" style="max-width:94vw; max-height:90vh; object-fit:contain; border-radius:12px; box-shadow:0 20px 50px rgba(0,0,0,0.5);">
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1416,6 +1423,11 @@
       }).join('');
     }
 
+    function openBoardLightbox(src) {
+      document.getElementById('boardLightboxImg').src = src;
+      document.getElementById('boardLightboxModal').classList.add('active');
+    }
+
     function openBoardWriteModal() {
       boardPendingPhotos = [];
       document.getElementById('boardPhotoPreview').innerHTML = '';
@@ -1549,7 +1561,7 @@
       document.getElementById('bdContent').innerText = post.content;
       document.getElementById('bdLikesCount').innerText = post.likes;
       document.getElementById('bdPhotos').innerHTML = (post.photos || [])
-        .map(u => `<img src="${u}" alt="첨부사진" onclick="window.open('${u}', '_blank')">`)
+        .map(u => `<img src="${u}" alt="첨부사진 (클릭 시 확대)" title="클릭하면 크게 볼 수 있습니다" onclick="openBoardLightbox(this.src)">`)
         .join('');
       document.getElementById('bdPinBtn').style.display = boardAdminMode ? 'inline-block' : 'none';
       document.getElementById('bdPinBtn').innerText = post.isPinned ? '📌 고정해제' : '📌 상단고정';
