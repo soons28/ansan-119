@@ -60,7 +60,7 @@ async function toggleAdminMode() {
   switchTab('list');
 }
 
-// 이미지 압축 (가로 최대 900px, JPEG 0.72)
+// 이미지 압축 (가로 최대 900px, JPEG 0.72) + 원본 Image 보관
 function compressImage(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -82,7 +82,7 @@ function compressImage(file) {
         canvas.toBlob(
           blob => {
             const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
-            resolve({ blob, dataUrl });
+            resolve({ blob, dataUrl, img });
           },
           'image/jpeg',
           0.72
@@ -94,6 +94,32 @@ function compressImage(file) {
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
+}
+
+// Supabase 업로드 실패 시 Google Sheets 셀 용량(50,000자)에 맞게 자동 축소
+function fitDataUrlToBudget(img, maxChars) {
+  const steps = [
+    [640, 0.6],
+    [480, 0.55],
+    [400, 0.5],
+    [320, 0.45],
+    [240, 0.4]
+  ];
+  for (const [maxW, q] of steps) {
+    let w = img.width;
+    let h = img.height;
+    if (w > maxW) {
+      h = Math.round((h * maxW) / w);
+      w = maxW;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+    const url = canvas.toDataURL('image/jpeg', q);
+    if (url.length <= maxChars) return url;
+  }
+  return '';
 }
 
 document.getElementById('photoInput').addEventListener('change', async e => {
@@ -135,9 +161,12 @@ function removePhoto(idx) {
 
 async function uploadPhotos() {
   const urls = [];
+  const total = Math.max(1, pendingPhotos.length);
+  const perPhotoBudget = Math.floor(42000 / total);
+
   for (const p of pendingPhotos) {
     if (supabaseClient && p.blob) {
-      const path = `minwon/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.jpg`;
+      const path = `minwon_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.jpg`;
       const { error } = await supabaseClient.storage.from('notice-files').upload(path, p.blob, {
         contentType: 'image/jpeg'
       });
@@ -149,9 +178,12 @@ async function uploadPhotos() {
         }
       }
     }
-    // Fallback: small compressed dataUrl (only if under ~35KB for Sheets cell limit)
-    if (p.dataUrl && p.dataUrl.length < 38000) {
+    // Fallback: Google Sheets 셀 제한(50,000자)에 맞춰 자동 압축하여 저장
+    if (p.dataUrl && p.dataUrl.length <= perPhotoBudget) {
       urls.push(p.dataUrl);
+    } else if (p.img) {
+      const fitted = fitDataUrlToBudget(p.img, perPhotoBudget);
+      if (fitted) urls.push(fitted);
     }
   }
   return urls;
