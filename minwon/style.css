@@ -1145,24 +1145,32 @@ body {
     size: A4 portrait;
     margin: 10mm;
   }
-  body * {
-    visibility: hidden !important;
+  html, body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
   }
-  #pdfPreviewModal,
-  #pdfPreviewModal * {
-    visibility: visible !important;
+  .app-shell,
+  #receiptModal,
+  #detailModal,
+  #lightboxModal {
+    display: none !important;
   }
   #pdfPreviewModal {
     position: static !important;
     display: block !important;
     background: none !important;
     padding: 0 !important;
+    margin: 0 !important;
+    backdrop-filter: none !important;
   }
   .pdf-preview-sheet {
     max-width: none !important;
     max-height: none !important;
     box-shadow: none !important;
     border-radius: 0 !important;
+    overflow: visible !important;
   }
   .pdf-toolbar {
     display: none !important;
@@ -1171,12 +1179,39 @@ body {
     padding: 0 !important;
     background: #ffffff !important;
     overflow: visible !important;
+    display: block !important;
   }
   .a4-doc {
     width: 100% !important;
     min-height: auto !important;
     box-shadow: none !important;
     padding: 0 !important;
+    margin: 0 !important;
+  }
+  .doc-header {
+    margin-bottom: 10px !important;
+    padding-bottom: 8px !important;
+  }
+  .doc-table {
+    margin-bottom: 10px !important;
+    font-size: 12px !important;
+  }
+  .doc-table th,
+  .doc-table td {
+    padding: 6px 8px !important;
+  }
+  .doc-content-cell {
+    min-height: 50px !important;
+  }
+  .doc-photos-grid img {
+    max-height: 200px !important;
+  }
+  .doc-photos-grid.count-1 img {
+    max-height: 260px !important;
+  }
+  .doc-footer {
+    margin-top: 10px !important;
+    padding-top: 8px !important;
   }
 }
 
