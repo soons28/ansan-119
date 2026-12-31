@@ -421,15 +421,18 @@ function renderDetailModal(item) {
   document.getElementById('detailReplyText').innerText =
     item.adminReply || '담당자 확인 대기중입니다.';
 
-  // Admin panel
+  // Admin panel & Print button
   const adminPanel = document.getElementById('adminActionPanel');
+  const printBtn = document.getElementById('adminPrintBtn');
   if (isAdminMode) {
     adminPanel.style.display = 'block';
+    if (printBtn) printBtn.style.display = 'inline-block';
     document.getElementById('adminStatusSelect').value = item.status || '접수대기';
     document.getElementById('adminNameInput').value = item.adminName || '관리사무소';
     document.getElementById('adminReplyInput').value = item.adminReply || '';
   } else {
     adminPanel.style.display = 'none';
+    if (printBtn) printBtn.style.display = 'none';
   }
 }
 
@@ -518,6 +521,115 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function openPdfPreview() {
+  if (!currentDetailItem) return;
+  const item = currentDetailItem;
+  const icon = CATEGORY_ICONS[item.category] || '💬';
+  const nowStr = new Date().toLocaleString('ko-KR');
+  const photosHtml =
+    Array.isArray(item.photos) && item.photos.length > 0
+      ? `<div class="doc-photos-grid">${item.photos
+          .map((u, idx) => `<img src="${u}" alt="현장사진 ${idx + 1}" crossorigin="anonymous">`)
+          .join('')}</div>`
+      : '첨부된 사진 없음';
+
+  document.getElementById('printableDoc').innerHTML = `
+    <div class="doc-header">
+      <div class="doc-title-block">
+        <h2>민원 접수 및 처리 기록서</h2>
+        <p>안산유통상가 관리사무소 · 접수번호: ${escapeHtml(item.id)}</p>
+      </div>
+      <table class="approval-table">
+        <tr><th>담당</th><th>팀장</th><th>소장</th></tr>
+        <tr><td></td><td></td><td></td></tr>
+      </table>
+    </div>
+
+    <table class="doc-table">
+      <tr>
+        <th>접수번호</th><td>${escapeHtml(item.id)}</td>
+        <th>접수일시</th><td>${escapeHtml(item.createdAt)}</td>
+      </tr>
+      <tr>
+        <th>민원유형</th><td>${icon} ${escapeHtml(item.category)}</td>
+        <th>처리상태</th><td><strong>${escapeHtml(item.status)}</strong></td>
+      </tr>
+      <tr>
+        <th>동 / 호수</th><td>${escapeHtml(item.unitNo)}</td>
+        <th>신청인</th><td>${escapeHtml(item.author)} ${item.phone ? `(${escapeHtml(item.phone)})` : ''}</td>
+      </tr>
+      <tr>
+        <th>발생위치</th><td colspan="3">${escapeHtml(item.location || '-')}</td>
+      </tr>
+      <tr>
+        <th>민원제목</th><td colspan="3"><strong>${escapeHtml(item.title)}</strong></td>
+      </tr>
+      <tr>
+        <th>상세내용</th>
+        <td colspan="3"><div class="doc-content-cell">${escapeHtml(item.content)}</div></td>
+      </tr>
+      <tr>
+        <th>현장사진</th>
+        <td colspan="3">${photosHtml}</td>
+      </tr>
+    </table>
+
+    <table class="doc-table">
+      <tr>
+        <th>처리부서</th><td>${escapeHtml(item.adminName || '관리사무소')}</td>
+        <th>처리일시</th><td>${escapeHtml(item.adminReply ? item.updatedAt : '-')}</td>
+      </tr>
+      <tr>
+        <th>관리소 답변</th>
+        <td colspan="3"><div class="doc-content-cell">${escapeHtml(item.adminReply || '담당자 확인 대기중입니다.')}</div></td>
+      </tr>
+    </table>
+
+    <div class="doc-footer">
+      안산유통상가 관리사무소 행정지원 포털 · 출력일시: ${escapeHtml(nowStr)}
+    </div>
+  `;
+
+  document.getElementById('pdfPreviewModal').classList.add('active');
+}
+
+function printMinwonDoc() {
+  window.print();
+}
+
+async function downloadMinwonPdf() {
+  if (!currentDetailItem) return;
+  const el = document.getElementById('printableDoc');
+  const btn = document.getElementById('btnDownloadPdf');
+
+  if (typeof window.html2pdf === 'undefined') {
+    alert('PDF 변환 모듈을 불러오는 중입니다. 잠시 후 다시 시도하거나 인쇄하기 → PDF로 저장을 이용해주세요.');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = 'PDF 생성 중...';
+
+  try {
+    const filename = `민원처리서_${currentDetailItem.id}.pdf`;
+    await window.html2pdf()
+      .set({
+        margin: 8,
+        filename,
+        image: { type: 'jpeg', quality: 0.95 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      })
+      .from(el)
+      .save();
+  } catch (err) {
+    alert('PDF 생성 오류: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerText = '📥 PDF 저장';
+  }
 }
 
 fetchMinwonList();

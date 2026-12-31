@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>관리소 민원접수 | 안산유통상가 포털</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=1.0">
+  <link rel="stylesheet" href="style.css?v=1.2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -304,7 +305,10 @@
 
         <div class="detail-footer-actions">
           <button type="button" class="btn-danger-outline" onclick="deleteCurrentMinwon()">민원 삭제</button>
-          <button type="button" class="btn-secondary-outline" onclick="closeModal('detailModal')">닫기</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="adminPrintBtn" class="btn-print-outline" style="display:none;" onclick="openPdfPreview()">📄 문서 미리보기 / PDF</button>
+            <button type="button" class="btn-secondary-outline" onclick="closeModal('detailModal')">닫기</button>
+          </div>
         </div>
       </div>
     </div>
@@ -315,7 +319,24 @@
     <img id="lightboxImg" src="" alt="확대 사진">
   </div>
 
-  <script src="app.js?v=1.1"></script>
+  <!-- 관리자용 A4 문서 미리보기 & PDF 생성 모달 -->
+  <div id="pdfPreviewModal" class="modal-backdrop" onclick="closeModal('pdfPreviewModal', event)">
+    <div class="modal-sheet pdf-preview-sheet" onclick="event.stopPropagation()">
+      <div class="pdf-toolbar">
+        <strong>📄 민원 처리 문서 미리보기 (A4)</strong>
+        <div class="pdf-toolbar-actions">
+          <button type="button" class="btn-pdf-action print" onclick="printMinwonDoc()">🖨️ 인쇄하기</button>
+          <button type="button" id="btnDownloadPdf" class="btn-pdf-action download" onclick="downloadMinwonPdf()">📥 PDF 저장</button>
+          <button type="button" class="btn-close-x" onclick="closeModal('pdfPreviewModal')">✕</button>
+        </div>
+      </div>
+      <div class="pdf-canvas-wrap">
+        <div id="printableDoc" class="a4-doc"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=1.2"></script>
 </body>
 </html>
 
