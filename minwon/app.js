@@ -184,10 +184,10 @@ document.getElementById('minwonForm').addEventListener('submit', async e => {
       photos: photoUrls
     };
 
-    const res = await fetch('/api/save-minwon', {
+    const res = await fetch('/api/minwon', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify({ action: 'save', ...payload })
     });
     const result = await res.json();
 
@@ -216,7 +216,7 @@ async function fetchMinwonList() {
 
   try {
     const qs = isAdminMode ? `?adminPw=${encodeURIComponent(adminPw)}` : '';
-    const res = await fetch(`/api/get-minwon${qs}`);
+    const res = await fetch(`/api/minwon${qs}`);
     const data = await res.json();
     if (!data.success) throw new Error(data.message);
     allMinwon = data.items || [];
@@ -322,10 +322,10 @@ async function openMinwonDetail(id) {
     const pin = prompt('비공개 민원입니다. 접수 시 입력한 비밀번호 4자리를 입력하세요:');
     if (!pin) return;
     try {
-      const res = await fetch('/api/get-minwon', {
+      const res = await fetch('/api/minwon', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, pin: pin.trim() })
+        body: JSON.stringify({ action: 'unlock', id, pin: pin.trim() })
       });
       const data = await res.json();
       if (!data.success) {
@@ -408,10 +408,11 @@ async function saveAdminUpdate() {
   btn.innerText = '저장 중...';
 
   try {
-    const res = await fetch('/api/update-minwon', {
+    const res = await fetch('/api/minwon', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        action: 'update',
         id: currentDetailItem.id,
         status: document.getElementById('adminStatusSelect').value,
         adminName: document.getElementById('adminNameInput').value.trim(),
@@ -443,10 +444,11 @@ async function deleteCurrentMinwon() {
   }
 
   try {
-    const res = await fetch('/api/delete-minwon', {
+    const res = await fetch('/api/minwon', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        action: 'delete',
         id: currentDetailItem.id,
         pin: pin.trim(),
         adminPw: isAdminMode ? adminPw : ''
