@@ -352,8 +352,15 @@
     }
 
     /* 💬 입점자 커뮤니티 게시판 스타일 */
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
+    }
+
     .board-section {
-      margin-top: 28px;
+      margin-top: 0;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 22px;
@@ -668,10 +675,11 @@
       </p>
     </header>
 
-    <!-- 화면 분할 레이아웃 (좌: 공지사항 / 우: 작성기 카드 그리드) -->
+    <!-- 화면 분할 레이아웃 (좌: 공지사항 + 입점자 게시판 / 우: 서비스 카드 그리드) -->
     <div class="split-layout">
-      <!-- 📢 좌측: 주요 공지사항 라이브 섹션 -->
-      <div class="notice-section">
+      <!-- 📢 좌측 컬럼: 주요 공지사항 + 입점자 커뮤니티 게시판 -->
+      <div class="left-column">
+        <div class="notice-section">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
           <h2 style="font-size: 20px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px;">
             <span>📢</span> 주요 공지사항
@@ -683,6 +691,38 @@
         <div id="noticeContainer" style="display: flex; flex-direction: column; gap: 12px;">
           <div style="color: var(--text-light); font-size: 14px;">공지사항을 불러오는 중...</div>
         </div>
+      </div>
+
+      <!-- 💬 입점자 커뮤니티 게시판 (공지사항 하단 배치) -->
+      <section class="board-section">
+        <div class="board-header">
+          <div>
+            <h2 style="font-size: 20px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px;">
+              <span>💬</span> 입점자 커뮤니티 게시판
+            </h2>
+            <p style="margin: 4px 0 0; font-size: 13px; color: #64748b;">상가 소식, 정보공유, 구인·임대, 자유로운 의견을 바로 나누세요.</p>
+          </div>
+          <div class="board-actions">
+            <button type="button" id="boardAdminBtn" class="btn-board-admin" onclick="toggleBoardAdmin()">⚙️ 관리자</button>
+            <button type="button" class="btn-board-write" onclick="openBoardWriteModal()">✍️ 글쓰기</button>
+          </div>
+        </div>
+
+        <div class="board-controls">
+          <div class="board-pills" id="boardPills">
+            <button type="button" class="board-pill active" data-cat="전체" onclick="setBoardCategory('전체')">전체</button>
+            <button type="button" class="board-pill" data-cat="자유글" onclick="setBoardCategory('자유글')">자유글</button>
+            <button type="button" class="board-pill" data-cat="정보공유" onclick="setBoardCategory('정보공유')">정보공유</button>
+            <button type="button" class="board-pill" data-cat="구인·임대" onclick="setBoardCategory('구인·임대')">구인·임대</button>
+            <button type="button" class="board-pill" data-cat="건의사항" onclick="setBoardCategory('건의사항')">건의사항</button>
+          </div>
+          <input type="search" id="boardSearchInput" class="board-search" placeholder="제목, 내용, 동호수 검색..." oninput="renderBoardPosts()">
+        </div>
+
+        <div id="boardListContainer" class="board-list">
+          <div style="grid-column: 1 / -1; text-align: center; padding: 30px; color: #64748b; font-size: 14px;">게시글을 불러오는 중...</div>
+        </div>
+      </section>
       </div>
 
       <!-- 🛠️ 우측: 서비스 메뉴 그리드 -->
@@ -796,37 +836,6 @@
       </div>
     </div>
 
-    <!-- 💬 입점자 커뮤니티 게시판 (메인페이지 직접 조회 & 글쓰기) -->
-    <section class="board-section">
-      <div class="board-header">
-        <div>
-          <h2 style="font-size: 20px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px;">
-            <span>💬</span> 입점자 커뮤니티 게시판
-          </h2>
-          <p style="margin: 4px 0 0; font-size: 13px; color: #64748b;">상가 소식, 정보공유, 구인·임대, 자유로운 의견을 바로 나누세요.</p>
-        </div>
-        <div class="board-actions">
-          <button type="button" id="boardAdminBtn" class="btn-board-admin" onclick="toggleBoardAdmin()">⚙️ 관리자</button>
-          <button type="button" class="btn-board-write" onclick="openBoardWriteModal()">✍️ 글쓰기</button>
-        </div>
-      </div>
-
-      <div class="board-controls">
-        <div class="board-pills" id="boardPills">
-          <button type="button" class="board-pill active" data-cat="전체" onclick="setBoardCategory('전체')">전체</button>
-          <button type="button" class="board-pill" data-cat="자유글" onclick="setBoardCategory('자유글')">자유글</button>
-          <button type="button" class="board-pill" data-cat="정보공유" onclick="setBoardCategory('정보공유')">정보공유</button>
-          <button type="button" class="board-pill" data-cat="구인·임대" onclick="setBoardCategory('구인·임대')">구인·임대</button>
-          <button type="button" class="board-pill" data-cat="건의사항" onclick="setBoardCategory('건의사항')">건의사항</button>
-        </div>
-        <input type="search" id="boardSearchInput" class="board-search" placeholder="제목, 내용, 동호수 검색..." oninput="renderBoardPosts()">
-      </div>
-
-      <div id="boardListContainer" class="board-list">
-        <div style="grid-column: 1 / -1; text-align: center; padding: 30px; color: #64748b; font-size: 14px;">게시글을 불러오는 중...</div>
-      </div>
-    </section>
-
     <!-- 법적 고지 및 개인정보 보호 안내 -->
     <div style="margin-top: 50px; background: rgba(239, 68, 68, 0.03); border: 1.5px dashed rgba(239, 68, 68, 0.3); border-radius: 20px; padding: 24px 30px; text-align: left; width: 100%; box-sizing: border-box; backdrop-filter: blur(10px);">
       <div style="font-weight: 800; color: #dc2626; font-size: 14.5px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
@@ -903,9 +912,13 @@
             <input type="text" id="boardAuthor" class="board-input" placeholder="예: 홍길동 (또는 상호명)" required>
           </div>
           <div class="board-field">
-            <label for="boardPin">비밀번호 4자리 (삭제용) *</label>
-            <input type="password" id="boardPin" class="board-input" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="숫자 4자리" required>
+            <label for="boardPhone">연락처 (선택 · 공개 희망 시)</label>
+            <input type="tel" id="boardPhone" class="board-input" placeholder="010-0000-0000 (미입력 가능)">
           </div>
+        </div>
+        <div class="board-field">
+          <label for="boardPin">비밀번호 4자리 (삭제용) *</label>
+          <input type="password" id="boardPin" class="board-input" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="숫자 4자리" required>
         </div>
         <div class="board-field">
           <label for="boardTitle">제목 *</label>
@@ -913,12 +926,23 @@
         </div>
         <div class="board-field">
           <label for="boardContent">내용 *</label>
-          <textarea id="boardContent" class="board-input" rows="5" placeholder="입점자분들과 나눌 이야기를 작성하세요." required></textarea>
+          <textarea id="boardContent" class="board-input" rows="4" placeholder="입점자분들과 나눌 이야기를 작성하세요." required></textarea>
         </div>
         <div class="board-field">
           <label for="boardPhotoInput">사진 첨부 (선택, 최대 3장)</label>
           <input type="file" id="boardPhotoInput" class="board-input" accept="image/*" multiple>
           <div id="boardPhotoPreview" style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;"></div>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:12px; margin-bottom:14px;">
+          <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:13px; font-weight:700; color:#0f172a; margin:0;">
+            <input type="checkbox" id="boardPrivacyAgree" required style="margin-top:3px; width:16px; height:16px; flex-shrink:0;">
+            <span>[필수] 개인정보 수집·이용 및 게시판 공개에 동의합니다.</span>
+          </label>
+          <p style="margin:6px 0 0 24px; font-size:11.5px; color:#64748b; line-height:1.5;">
+            · 수집·공개 항목: 동/호수, 작성자(상호), 연락처(입력 시), 게시글 내용, 접속 IP(보안용)<br>
+            · 목적: 입점자 간 정보공유 및 게시판 운영 (보유기간: 게시글 삭제 시까지)<br>
+            · 동의를 거부할 수 있으나, 미동의 시 게시글 작성이 제한됩니다.
+          </p>
         </div>
         <button type="submit" id="boardSubmitBtn" class="btn-board-write" style="width:100%; padding:13px; font-size:15px;">게시글 등록하기</button>
       </form>
@@ -1441,6 +1465,10 @@
 
     document.getElementById('boardWriteForm').addEventListener('submit', async e => {
       e.preventDefault();
+      if (!document.getElementById('boardPrivacyAgree').checked) {
+        alert('개인정보 수집·이용 및 게시판 공개에 동의해야 게시글을 작성할 수 있습니다.');
+        return;
+      }
       const pin = document.getElementById('boardPin').value.trim();
       if (!/^\d{4}$/.test(pin)) {
         alert('비밀번호는 숫자 4자리로 입력해주세요.');
@@ -1466,6 +1494,10 @@
           else if (p.img) { const f = fitBoardPhotoBudget(p.img, budget); if (f) urls.push(f); }
         }
 
+        const rawContent = document.getElementById('boardContent').value.trim();
+        const phone = document.getElementById('boardPhone').value.trim();
+        const finalContent = phone ? `${rawContent}\n\n📞 연락처: ${phone}` : rawContent;
+
         const res = await fetch('/api/minwon', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1476,7 +1508,7 @@
             author: document.getElementById('boardAuthor').value.trim(),
             pin,
             title: document.getElementById('boardTitle').value.trim(),
-            content: document.getElementById('boardContent').value.trim(),
+            content: finalContent,
             photos: urls,
             adminPw: boardAdminMode ? boardAdminPw : ''
           })
