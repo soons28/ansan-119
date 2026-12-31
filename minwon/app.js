@@ -396,9 +396,11 @@ function renderDetailModal(item) {
   document.getElementById('detailContent').innerText = item.content || '';
 
   const photosEl = document.getElementById('detailPhotos');
+  photosEl.className = 'detail-photos';
   if (Array.isArray(item.photos) && item.photos.length > 0) {
+    photosEl.classList.add(`count-${Math.min(3, item.photos.length)}`);
     photosEl.innerHTML = item.photos
-      .map(url => `<img src="${url}" alt="첨부사진" onclick="openLightbox('${url}')">`)
+      .map(url => `<img src="${url}" alt="첨부사진 (클릭 시 확대)" title="클릭하면 크게 볼 수 있습니다" onclick="openLightbox('${url}')">`)
       .join('');
   } else {
     photosEl.innerHTML = '';
@@ -530,7 +532,7 @@ function openPdfPreview() {
   const nowStr = new Date().toLocaleString('ko-KR');
   const photosHtml =
     Array.isArray(item.photos) && item.photos.length > 0
-      ? `<div class="doc-photos-grid">${item.photos
+      ? `<div class="doc-photos-grid count-${Math.min(3, item.photos.length)}">${item.photos
           .map((u, idx) => `<img src="${u}" alt="현장사진 ${idx + 1}" crossorigin="anonymous">`)
           .join('')}</div>`
       : '첨부된 사진 없음';
