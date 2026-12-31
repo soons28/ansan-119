@@ -2,6 +2,7 @@ const { google } = require('googleapis');
 
 const SPREADSHEET_ID = '1uO9wHuO9c629s54pCfExWHUVdeB-wj1d71p1hRlYkQU';
 const SHEET_TITLE = '관리소민원';
+const BOARD_SHEET_TITLE = '입점자게시판';
 const MASTER_PASSWORDS = ['3686'];
 const OFFICE_PASSWORDS = ['ansan1234'];
 const VALID_STATUSES = ['접수대기', '확인중', '처리중', '처리완료', '보류'];
@@ -304,12 +305,261 @@ async function handleDelete(body, res, sheets) {
   return res.status(200).json({ success: true });
 }
 
+function parseJsonArray(raw) {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+async function ensureBoardSheet(sheets) {
+  const meta = await sheets.spreadsheets.get({ spreadsheetId: SPREADSHEET_ID });
+  const targetSheet = (meta.data.sheets || []).find(s => s.properties.title === BOARD_SHEET_TITLE);
+  if (targetSheet) return targetSheet;
+
+  await sheets.spreadsheets.batchUpdate({
+    spreadsheetId: SPREADSHEET_ID,
+    resource: { requests: [{ addSheet: { properties: { title: BOARD_SHEET_TITLE } } }] }
+  });
+  await sheets.spreadsheets.values.update({
+    spreadsheetId: SPREADSHEET_ID,
+    range: `${BOARD_SHEET_TITLE}!A1:M1`,
+    valueInputOption: 'RAW',
+    resource: {
+      values: [[
+        '글번호', '카테고리', '제목', '내용', '동호수',
+        '작성자', '첨부사진', 'PIN', '좋아요', '댓글',
+        '상단고정', '작성일시', 'IP주소'
+      ]]
+    }
+  });
+  const meta2 = await sheets.spreadsheets.get({ spreadsheetId: SPREADSHEET_ID });
+  return (meta2.data.sheets || []).find(s => s.properties.title === BOARD_SHEET_TITLE);
+}
+
+async function handleBoardGet(req, res, sheets) {
+  const meta = await sheets.spreadsheets.get({ spreadsheetId: SPREADSHEET_ID });
+  const targetSheet = (meta.data.sheets || []).find(s => s.properties.title === BOARD_SHEET_TITLE);
+  if (!targetSheet) {
+    return res.status(200).json({ success: true, posts: [] });
+  }
+
+  const getRows = await sheets.spreadsheets.values.get({
+    spreadsheetId: SPREADSHEET_ID,
+    range: `${BOARD_SHEET_TITLE}!A2:L`
+  });
+  const rows = getRows.data.values || [];
+  const posts = rows
+    .filter(r => r && r[0])
+    .map(r => ({
+      id: r[0] || '',
+      category: r[1] || '자유글',
+      title: r[2] || '',
+      content: r[3] || '',
+      unitNo: r[4] || '',
+      author: r[5] || '',
+      photos: parseJsonArray(r[6]),
+      likes: parseInt(r[8] || '0', 10) || 0,
+      comments: parseJsonArray(r[9]),
+      isPinned: (r[10] || 'N').trim() === 'Y',
+      createdAt: r[11] || ''
+    }))
+    .reverse()
+    .sort((a, b) => (b.isPinned ? 1 : 0) - (a.isPinned ? 1 : 0));
+
+  return res.status(200).json({ success: true, posts });
+}
+
+async function handleBoardSave(req, res, sheets) {
+  const { category = '자유글', title, content, unitNo, author, photos = [], pin, adminPw = '' } = req.body || {};
+  if (!title || !content || !unitNo || !author || !pin) {
+    return res.status(400).json({ success: false, message: '필수 항목을 모두 입력해주세요.' });
+  }
+
+  await ensureBoardSheet(sheets);
+  const timestampStr = getKstTimestamp();
+  const datePart = timestampStr.slice(0, 10).replace(/-/g, '');
+
+  const getRows = await sheets.spreadsheets.values.get({
+    spreadsheetId: SPREADSHEET_ID,
+    range: `${BOARD_SHEET_TITLE}!A2:A`
+  });
+  const existingIds = (getRows.data.values || []).map(r => r[0] || '');
+  const prefix = `BD-${datePart}-`;
+  const count = existingIds.filter(id => id.startsWith(prefix)).length + 1;
+  const postId = `${prefix}${String(count).padStart(3, '0')}`;
+
+  const clientIp = req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'Unknown IP';
+  const safePhotos = Array.isArray(photos) ? photos.slice(0, 3) : [];
+  const isStaffUser = isStaff(getRole(adminPw));
+
+  await sheets.spreadsheets.values.append({
+    spreadsheetId: SPREADSHEET_ID,
+    range: `${BOARD_SHEET_TITLE}!A2`,
+    valueInputOption: 'RAW',
+    resource: {
+      values: [[
+        postId, String(category).trim(), String(title).trim(), String(content).trim(),
+        String(unitNo).trim(), String(author).trim(), JSON.stringify(safePhotos),
+        String(pin).trim(), 0, '[]', isStaffUser ? 'Y' : 'N', timestampStr, clientIp
+      ]]
+    }
+  });
+
+  return res.status(200).json({ success: true, id: postId, createdAt: timestampStr });
+}
+
+async function handleBoardLike(body, res, sheets) {
+  const id = String(body.id || '').trim();
+  const getRows = await sheets.spreadsheets.values.get({
+    spreadsheetId: SPREADSHEET_ID,
+    range: `${BOARD_SHEET_TITLE}!A2:I`
+  });
+  const rows = getRows.data.values || [];
+  const idx = rows.findIndex(r => (r[0] || '').trim() === id);
+  if (idx === -1) return res.status(404).json({ success: false, message: '게시글을 찾을 수 없습니다.' });
+
+  const rowNumber = idx + 2;
+  const nextLikes = (parseInt(rows[idx][8] || '0', 10) || 0) + 1;
+  await sheets.spreadsheets.values.update({
+    spreadsheetId: SPREADSHEET_ID,
+    range: `${BOARD_SHEET_TITLE}!I${rowNumber}`,
+    valueInputOption: 'RAW',
+    resource: { values: [[nextLikes]] }
+  });
+  return res.status(200).json({ success: true, likes: nextLikes });
+}
+
+async function handleBoardComment(body, res, sheets) {
+  const { id, author, unitNo = '', text } = body;
+  if (!id || !author || !text) {
+    return res.status(400).json({ success: false, message: '작성자와 댓글 내용을 입력해주세요.' });
+  }
+  const getRows = await sheets.spreadsheets.values.get({
+    spreadsheetId: SPREADSHEET_ID,
+    range: `${BOARD_SHEET_TITLE}!A2:J`
+  });
+  const rows = getRows.data.values || [];
+  const idx = rows.findIndex(r => (r[0] || '').trim() === String(id).trim());
+  if (idx === -1) return res.status(404).json({ success: false, message: '게시글을 찾을 수 없습니다.' });
+
+  const rowNumber = idx + 2;
+  const comments = parseJsonArray(rows[idx][9]);
+  const newComment = {
+    id: `CM-${Date.now()}`,
+    author: String(author).trim(),
+    unitNo: String(unitNo).trim(),
+    text: String(text).trim(),
+    createdAt: getKstTimestamp()
+  };
+  comments.push(newComment);
+
+  await sheets.spreadsheets.values.update({
+    spreadsheetId: SPREADSHEET_ID,
+    range: `${BOARD_SHEET_TITLE}!J${rowNumber}`,
+    valueInputOption: 'RAW',
+    resource: { values: [[JSON.stringify(comments)]] }
+  });
+  return res.status(200).json({ success: true, comments });
+}
+
+async function handleBoardDeleteComment(body, res, sheets) {
+  const { id, commentId, adminPw = '' } = body;
+  if (!isStaff(getRole(adminPw))) {
+    return res.status(403).json({ success: false, message: '관리자만 댓글을 삭제할 수 있습니다.' });
+  }
+  const getRows = await sheets.spreadsheets.values.get({
+    spreadsheetId: SPREADSHEET_ID,
+    range: `${BOARD_SHEET_TITLE}!A2:J`
+  });
+  const rows = getRows.data.values || [];
+  const idx = rows.findIndex(r => (r[0] || '').trim() === String(id).trim());
+  if (idx === -1) return res.status(404).json({ success: false, message: '게시글을 찾을 수 없습니다.' });
+
+  const rowNumber = idx + 2;
+  const comments = parseJsonArray(rows[idx][9]).filter(c => c.id !== commentId);
+  await sheets.spreadsheets.values.update({
+    spreadsheetId: SPREADSHEET_ID,
+    range: `${BOARD_SHEET_TITLE}!J${rowNumber}`,
+    valueInputOption: 'RAW',
+    resource: { values: [[JSON.stringify(comments)]] }
+  });
+  return res.status(200).json({ success: true, comments });
+}
+
+async function handleBoardPin(body, res, sheets) {
+  const { id, adminPw = '' } = body;
+  if (!isStaff(getRole(adminPw))) {
+    return res.status(403).json({ success: false, message: '관리자만 상단 고정을 변경할 수 있습니다.' });
+  }
+  const getRows = await sheets.spreadsheets.values.get({
+    spreadsheetId: SPREADSHEET_ID,
+    range: `${BOARD_SHEET_TITLE}!A2:K`
+  });
+  const rows = getRows.data.values || [];
+  const idx = rows.findIndex(r => (r[0] || '').trim() === String(id).trim());
+  if (idx === -1) return res.status(404).json({ success: false, message: '게시글을 찾을 수 없습니다.' });
+
+  const rowNumber = idx + 2;
+  const nextPin = (rows[idx][10] || 'N').trim() === 'Y' ? 'N' : 'Y';
+  await sheets.spreadsheets.values.update({
+    spreadsheetId: SPREADSHEET_ID,
+    range: `${BOARD_SHEET_TITLE}!K${rowNumber}`,
+    valueInputOption: 'RAW',
+    resource: { values: [[nextPin]] }
+  });
+  return res.status(200).json({ success: true, isPinned: nextPin === 'Y' });
+}
+
+async function handleBoardDelete(body, res, sheets) {
+  const { id, pin = '', adminPw = '' } = body;
+  if (!id) return res.status(400).json({ success: false, message: '글번호가 필요합니다.' });
+
+  const isStaffUser = isStaff(getRole(adminPw));
+  const targetSheet = await ensureBoardSheet(sheets);
+
+  const getRows = await sheets.spreadsheets.values.get({
+    spreadsheetId: SPREADSHEET_ID,
+    range: `${BOARD_SHEET_TITLE}!A2:H`
+  });
+  const rows = getRows.data.values || [];
+  const idx = rows.findIndex(r => (r[0] || '').trim() === String(id).trim());
+  if (idx === -1) return res.status(404).json({ success: false, message: '게시글을 찾을 수 없습니다.' });
+
+  const rowPin = (rows[idx][7] || '').trim();
+  if (!isStaffUser && (!String(pin).trim() || String(pin).trim() !== rowPin)) {
+    return res.status(403).json({ success: false, message: '비밀번호가 일치하지 않습니다.' });
+  }
+
+  const rowIndexZeroBased = idx + 1;
+  await sheets.spreadsheets.batchUpdate({
+    spreadsheetId: SPREADSHEET_ID,
+    resource: {
+      requests: [{
+        deleteDimension: {
+          range: {
+            sheetId: targetSheet.properties.sheetId,
+            dimension: 'ROWS',
+            startIndex: rowIndexZeroBased,
+            endIndex: rowIndexZeroBased + 1
+          }
+        }
+      }]
+    }
+  });
+  return res.status(200).json({ success: true });
+}
+
 async function handler(req, res) {
   try {
     const auth = getAuth();
     const sheets = google.sheets({ version: 'v4', auth });
 
     if (req.method === 'GET') {
+      if (req.query?.type === 'board') return await handleBoardGet(req, res, sheets);
       return await handleGet(req, res, sheets);
     }
     if (req.method === 'POST') {
@@ -318,6 +568,12 @@ async function handler(req, res) {
       if (action === 'unlock') return await handleUnlock(body, res, sheets);
       if (action === 'update') return await handleUpdate(body, res, sheets);
       if (action === 'delete') return await handleDelete(body, res, sheets);
+      if (action === 'board_save') return await handleBoardSave(req, res, sheets);
+      if (action === 'board_like') return await handleBoardLike(body, res, sheets);
+      if (action === 'board_comment') return await handleBoardComment(body, res, sheets);
+      if (action === 'board_delete_comment') return await handleBoardDeleteComment(body, res, sheets);
+      if (action === 'board_pin') return await handleBoardPin(body, res, sheets);
+      if (action === 'board_delete') return await handleBoardDelete(body, res, sheets);
       return await handleSave(req, res, sheets);
     }
     return res.status(405).json({ success: false, message: 'Method Not Allowed' });

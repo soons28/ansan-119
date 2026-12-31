@@ -350,6 +350,295 @@
       font-weight: 500;
       letter-spacing: 0.5px;
     }
+
+    /* 💬 입점자 커뮤니티 게시판 스타일 */
+    .board-section {
+      margin-top: 28px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 28px;
+      text-align: left;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .board-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .board-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-board-admin {
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-board-admin.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .btn-board-write {
+      padding: 9px 18px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .board-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .board-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .board-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .board-pill.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .board-search {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      font-size: 13px;
+      min-width: 220px;
+      outline: none;
+    }
+
+    .board-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .board-list {
+        grid-template-columns: 1fr;
+      }
+      .board-section {
+        padding: 20px 16px;
+      }
+      .board-search {
+        width: 100%;
+      }
+    }
+
+    .board-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .board-item:hover {
+      background: #ffffff;
+      border-color: #93c5fd;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .board-item.pinned {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .board-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+
+    .board-cat-tag {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .board-pin-tag {
+      background: #2563eb;
+      color: #ffffff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+
+    .board-item-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.4;
+    }
+
+    .board-item-snippet {
+      margin: 0;
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .board-item-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #64748b;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 8px;
+    }
+
+    .board-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .board-modal-backdrop.active {
+      display: flex;
+    }
+
+    .board-modal-box {
+      background: #ffffff;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      text-align: left;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+    }
+
+    .board-field {
+      margin-bottom: 12px;
+    }
+
+    .board-field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    .board-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .board-input:focus {
+      border-color: #2563eb;
+    }
+
+    .board-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .board-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .board-detail-photos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .board-detail-photos img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .board-comments-box {
+      margin-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 14px;
+    }
+
+    .board-comment-item {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
@@ -507,6 +796,36 @@
       </div>
     </div>
 
+    <!-- 💬 입점자 커뮤니티 게시판 (메인페이지 직접 조회 & 글쓰기) -->
+    <section class="board-section">
+      <div class="board-header">
+        <div>
+          <h2 style="font-size: 20px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px;">
+            <span>💬</span> 입점자 커뮤니티 게시판
+          </h2>
+          <p style="margin: 4px 0 0; font-size: 13px; color: #64748b;">상가 소식, 정보공유, 구인·임대, 자유로운 의견을 바로 나누세요.</p>
+        </div>
+        <div class="board-actions">
+          <button type="button" id="boardAdminBtn" class="btn-board-admin" onclick="toggleBoardAdmin()">⚙️ 관리자</button>
+          <button type="button" class="btn-board-write" onclick="openBoardWriteModal()">✍️ 글쓰기</button>
+        </div>
+      </div>
+
+      <div class="board-controls">
+        <div class="board-pills" id="boardPills">
+          <button type="button" class="board-pill active" data-cat="전체" onclick="setBoardCategory('전체')">전체</button>
+          <button type="button" class="board-pill" data-cat="자유글" onclick="setBoardCategory('자유글')">자유글</button>
+          <button type="button" class="board-pill" data-cat="정보공유" onclick="setBoardCategory('정보공유')">정보공유</button>
+          <button type="button" class="board-pill" data-cat="구인·임대" onclick="setBoardCategory('구인·임대')">구인·임대</button>
+          <button type="button" class="board-pill" data-cat="건의사항" onclick="setBoardCategory('건의사항')">건의사항</button>
+        </div>
+        <input type="search" id="boardSearchInput" class="board-search" placeholder="제목, 내용, 동호수 검색..." oninput="renderBoardPosts()">
+      </div>
+
+      <div id="boardListContainer" class="board-list">
+        <div style="grid-column: 1 / -1; text-align: center; padding: 30px; color: #64748b; font-size: 14px;">게시글을 불러오는 중...</div>
+      </div>
+    </section>
 
     <!-- 법적 고지 및 개인정보 보호 안내 -->
     <div style="margin-top: 50px; background: rgba(239, 68, 68, 0.03); border: 1.5px dashed rgba(239, 68, 68, 0.3); border-radius: 20px; padding: 24px 30px; text-align: left; width: 100%; box-sizing: border-box; backdrop-filter: blur(10px);">
@@ -551,6 +870,97 @@
       </div>
       <div class="preview-body" id="previewModalBody">
         <!-- 미리보기 컨텐츠가 삽입됩니다 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ✍️ 입점자 게시판 글쓰기 모달 -->
+  <div id="boardWriteModal" class="board-modal-backdrop" onclick="closeBoardModal('boardWriteModal', event)">
+    <div class="board-modal-box" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="margin:0; font-size:18px; font-weight:800;">✍️ 입점자 게시판 글쓰기</h3>
+        <button type="button" onclick="closeBoardModal('boardWriteModal')" style="border:none; background:#f1f5f9; width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:16px;">✕</button>
+      </div>
+      <form id="boardWriteForm">
+        <div class="board-row-2">
+          <div class="board-field">
+            <label for="boardCat">카테고리</label>
+            <select id="boardCat" class="board-input">
+              <option value="자유글">자유글</option>
+              <option value="정보공유">정보공유</option>
+              <option value="구인·임대">구인·임대</option>
+              <option value="건의사항">건의사항</option>
+            </select>
+          </div>
+          <div class="board-field">
+            <label for="boardUnit">동 / 호수 *</label>
+            <input type="text" id="boardUnit" class="board-input" placeholder="예: 19동 104호" required>
+          </div>
+        </div>
+        <div class="board-row-2">
+          <div class="board-field">
+            <label for="boardAuthor">작성자 / 상호 *</label>
+            <input type="text" id="boardAuthor" class="board-input" placeholder="예: 홍길동 (또는 상호명)" required>
+          </div>
+          <div class="board-field">
+            <label for="boardPin">비밀번호 4자리 (삭제용) *</label>
+            <input type="password" id="boardPin" class="board-input" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="숫자 4자리" required>
+          </div>
+        </div>
+        <div class="board-field">
+          <label for="boardTitle">제목 *</label>
+          <input type="text" id="boardTitle" class="board-input" placeholder="제목을 입력하세요" maxlength="80" required>
+        </div>
+        <div class="board-field">
+          <label for="boardContent">내용 *</label>
+          <textarea id="boardContent" class="board-input" rows="5" placeholder="입점자분들과 나눌 이야기를 작성하세요." required></textarea>
+        </div>
+        <div class="board-field">
+          <label for="boardPhotoInput">사진 첨부 (선택, 최대 3장)</label>
+          <input type="file" id="boardPhotoInput" class="board-input" accept="image/*" multiple>
+          <div id="boardPhotoPreview" style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;"></div>
+        </div>
+        <button type="submit" id="boardSubmitBtn" class="btn-board-write" style="width:100%; padding:13px; font-size:15px;">게시글 등록하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 💬 입점자 게시글 상세 & 댓글 모달 -->
+  <div id="boardDetailModal" class="board-modal-backdrop" onclick="closeBoardModal('boardDetailModal', event)">
+    <div class="board-modal-box" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span id="bdCatBadge" class="board-cat-tag">카테고리</span>
+          <span id="bdIdText" style="font-size:12px; color:#64748b;"></span>
+        </div>
+        <button type="button" onclick="closeBoardModal('boardDetailModal')" style="border:none; background:#f1f5f9; width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:16px;">✕</button>
+      </div>
+      <h3 id="bdTitle" style="margin:0 0 6px; font-size:19px; font-weight:800;"></h3>
+      <div id="bdMeta" style="font-size:12.5px; color:#64748b; margin-bottom:14px;"></div>
+      <div id="bdContent" style="font-size:14.5px; line-height:1.65; white-space:pre-wrap; background:#f8fafc; padding:14px; border-radius:12px;"></div>
+      <div id="bdPhotos" class="board-detail-photos"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap; gap:8px;">
+        <button type="button" id="bdLikeBtn" onclick="likeBoardPost()" style="padding:8px 14px; border-radius:10px; border:1px solid #bfdbfe; background:#eff6ff; color:#1d4ed8; font-weight:700; cursor:pointer;">👍 좋아요 <span id="bdLikesCount">0</span></button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="bdPinBtn" onclick="togglePinBoardPost()" style="display:none; padding:8px 12px; border-radius:10px; border:1px solid #cbd5e1; background:#f8fafc; font-weight:700; cursor:pointer;">📌 상단고정</button>
+          <button type="button" onclick="deleteBoardPost()" style="padding:8px 12px; border-radius:10px; border:1px solid #fecaca; background:#fef2f2; color:#dc2626; font-weight:700; cursor:pointer;">삭제</button>
+        </div>
+      </div>
+
+      <div class="board-comments-box">
+        <strong style="font-size:13.5px;">💬 댓글 (<span id="bdCommentCount">0</span>)</strong>
+        <div id="bdCommentsList" style="margin-top:10px;"></div>
+        <form id="boardCommentForm" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+          <div class="board-row-2">
+            <input type="text" id="cmAuthor" class="board-input" placeholder="작성자/상호 *" required>
+            <input type="text" id="cmUnit" class="board-input" placeholder="동/호수 (선택)">
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="cmText" class="board-input" placeholder="댓글을 입력하세요..." required>
+            <button type="submit" class="btn-board-write" style="white-space:nowrap;">등록</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
@@ -868,6 +1278,343 @@
     }
 
     loadNotices();
+
+    // ================= 💬 입점자 커뮤니티 게시판 =================
+    let boardPosts = [];
+    let boardCategoryFilter = '전체';
+    let boardPendingPhotos = [];
+    let currentBoardPost = null;
+    let boardAdminPw = '';
+    let boardAdminMode = false;
+
+    function toggleBoardAdmin() {
+      if (boardAdminMode) {
+        boardAdminMode = false;
+        boardAdminPw = '';
+        document.getElementById('boardAdminBtn').classList.remove('active');
+        document.getElementById('boardAdminBtn').innerText = '⚙️ 관리자';
+        return;
+      }
+      const pw = prompt('관리자 비밀번호를 입력하세요 (관리소/마스터):');
+      if (!pw) return;
+      if (pw.trim() !== '3686' && pw.trim() !== 'ansan1234') {
+        alert('비밀번호가 일치하지 않습니다.');
+        return;
+      }
+      boardAdminPw = pw.trim();
+      boardAdminMode = true;
+      document.getElementById('boardAdminBtn').classList.add('active');
+      document.getElementById('boardAdminBtn').innerText = '⚙️ 관리자 인증됨';
+    }
+
+    function setBoardCategory(cat) {
+      boardCategoryFilter = cat;
+      document.querySelectorAll('#boardPills .board-pill').forEach(el => {
+        el.classList.toggle('active', el.dataset.cat === cat);
+      });
+      renderBoardPosts();
+    }
+
+    function escapeBoardHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function loadBoardPosts() {
+      const container = document.getElementById('boardListContainer');
+      try {
+        const res = await fetch('/api/minwon?type=board');
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message);
+        boardPosts = data.posts || [];
+        renderBoardPosts();
+      } catch (err) {
+        container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:#dc2626; font-size:13.5px;">게시판을 불러오지 못했습니다.</div>`;
+      }
+    }
+
+    function renderBoardPosts() {
+      const container = document.getElementById('boardListContainer');
+      const q = (document.getElementById('boardSearchInput').value || '').trim().toLowerCase();
+      const filtered = boardPosts.filter(p => {
+        if (boardCategoryFilter !== '전체' && p.category !== boardCategoryFilter) return false;
+        if (q) {
+          const hay = `${p.title} ${p.content} ${p.unitNo} ${p.author}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:32px; color:#64748b; font-size:14px;">등록된 게시글이 없습니다. 첫 번째 글을 작성해보세요!</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(p => {
+        const cmCount = Array.isArray(p.comments) ? p.comments.length : 0;
+        const photoCount = Array.isArray(p.photos) ? p.photos.length : 0;
+        return `
+          <div class="board-item ${p.isPinned ? 'pinned' : ''}" onclick="openBoardDetail('${escapeBoardHtml(p.id)}')">
+            <div>
+              <div class="board-item-top">
+                <div style="display:flex; gap:6px; align-items:center;">
+                  ${p.isPinned ? '<span class="board-pin-tag">📌 공지</span>' : ''}
+                  <span class="board-cat-tag">${escapeBoardHtml(p.category)}</span>
+                </div>
+                <span>${escapeBoardHtml((p.createdAt || '').slice(0, 10))}</span>
+              </div>
+              <h3 class="board-item-title" style="margin-top:8px;">${escapeBoardHtml(p.title)}</h3>
+              <p class="board-item-snippet" style="margin-top:4px;">${escapeBoardHtml(p.content)}</p>
+            </div>
+            <div class="board-item-foot">
+              <span>${escapeBoardHtml(p.unitNo)} · ${escapeBoardHtml(p.author)}</span>
+              <span>${photoCount > 0 ? `📷 ${photoCount} · ` : ''}👍 ${p.likes} · 💬 ${cmCount}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openBoardWriteModal() {
+      boardPendingPhotos = [];
+      document.getElementById('boardPhotoPreview').innerHTML = '';
+      document.getElementById('boardWriteForm').reset();
+      document.getElementById('boardWriteModal').classList.add('active');
+    }
+
+    function closeBoardModal(id, e) {
+      if (e && e.target !== e.currentTarget) return;
+      document.getElementById(id).classList.remove('active');
+    }
+
+    function compressBoardPhoto(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 900;
+            let w = img.width, h = img.height;
+            if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            canvas.toBlob(blob => {
+              resolve({ blob, dataUrl: canvas.toDataURL('image/jpeg', 0.65), img });
+            }, 'image/jpeg', 0.72);
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function fitBoardPhotoBudget(img, maxChars) {
+      for (const [maxW, q] of [[640, 0.6], [480, 0.55], [360, 0.5], [260, 0.4]]) {
+        let w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        const u = c.toDataURL('image/jpeg', q);
+        if (u.length <= maxChars) return u;
+      }
+      return '';
+    }
+
+    document.getElementById('boardPhotoInput').addEventListener('change', async e => {
+      const files = Array.from(e.target.files || []).slice(0, 3);
+      boardPendingPhotos = [];
+      for (const f of files) {
+        try { boardPendingPhotos.push(await compressBoardPhoto(f)); } catch {}
+      }
+      document.getElementById('boardPhotoPreview').innerHTML = boardPendingPhotos
+        .map(p => `<img src="${p.dataUrl}" style="width:68px;height:68px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;">`)
+        .join('');
+    });
+
+    document.getElementById('boardWriteForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const pin = document.getElementById('boardPin').value.trim();
+      if (!/^\d{4}$/.test(pin)) {
+        alert('비밀번호는 숫자 4자리로 입력해주세요.');
+        return;
+      }
+      const btn = document.getElementById('boardSubmitBtn');
+      btn.disabled = true;
+      btn.innerText = '등록 중...';
+
+      try {
+        const urls = [];
+        const budget = Math.floor(42000 / Math.max(1, boardPendingPhotos.length));
+        for (const p of boardPendingPhotos) {
+          if (supabaseClient && p.blob) {
+            const path = `board_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.jpg`;
+            const { error } = await supabaseClient.storage.from('notice-files').upload(path, p.blob, { contentType: 'image/jpeg' });
+            if (!error) {
+              const { data } = supabaseClient.storage.from('notice-files').getPublicUrl(path);
+              if (data?.publicUrl) { urls.push(data.publicUrl); continue; }
+            }
+          }
+          if (p.dataUrl && p.dataUrl.length <= budget) urls.push(p.dataUrl);
+          else if (p.img) { const f = fitBoardPhotoBudget(p.img, budget); if (f) urls.push(f); }
+        }
+
+        const res = await fetch('/api/minwon', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'board_save',
+            category: document.getElementById('boardCat').value,
+            unitNo: document.getElementById('boardUnit').value.trim(),
+            author: document.getElementById('boardAuthor').value.trim(),
+            pin,
+            title: document.getElementById('boardTitle').value.trim(),
+            content: document.getElementById('boardContent').value.trim(),
+            photos: urls,
+            adminPw: boardAdminMode ? boardAdminPw : ''
+          })
+        });
+        const result = await res.json();
+        if (!result.success) throw new Error(result.message);
+        closeBoardModal('boardWriteModal');
+        await loadBoardPosts();
+      } catch (err) {
+        alert('게시글 등록 실패: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '게시글 등록하기';
+      }
+    });
+
+    function openBoardDetail(id) {
+      const post = boardPosts.find(p => p.id === id);
+      if (!post) return;
+      currentBoardPost = post;
+      document.getElementById('bdCatBadge').innerText = post.category;
+      document.getElementById('bdIdText').innerText = post.id;
+      document.getElementById('bdTitle').innerText = (post.isPinned ? '📌 ' : '') + post.title;
+      document.getElementById('bdMeta').innerText = `${post.unitNo} · ${post.author} · ${post.createdAt}`;
+      document.getElementById('bdContent').innerText = post.content;
+      document.getElementById('bdLikesCount').innerText = post.likes;
+      document.getElementById('bdPhotos').innerHTML = (post.photos || [])
+        .map(u => `<img src="${u}" alt="첨부사진" onclick="window.open('${u}', '_blank')">`)
+        .join('');
+      document.getElementById('bdPinBtn').style.display = boardAdminMode ? 'inline-block' : 'none';
+      document.getElementById('bdPinBtn').innerText = post.isPinned ? '📌 고정해제' : '📌 상단고정';
+      renderBoardComments(post.comments || []);
+      document.getElementById('boardDetailModal').classList.add('active');
+    }
+
+    function renderBoardComments(comments) {
+      document.getElementById('bdCommentCount').innerText = comments.length;
+      const listEl = document.getElementById('bdCommentsList');
+      if (comments.length === 0) {
+        listEl.innerHTML = '<div style="font-size:12.5px;color:#64748b;">첫 댓글을 남겨보세요.</div>';
+        return;
+      }
+      listEl.innerHTML = comments.map(c => `
+        <div class="board-comment-item">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <strong>${escapeBoardHtml(c.author)}${c.unitNo ? ` (${escapeBoardHtml(c.unitNo)})` : ''}</strong>
+            <span style="font-size:11px;color:#64748b;">${escapeBoardHtml((c.createdAt || '').slice(0, 16))}</span>
+          </div>
+          <div>${escapeBoardHtml(c.text)}</div>
+        </div>
+      `).join('');
+    }
+
+    async function likeBoardPost() {
+      if (!currentBoardPost) return;
+      const res = await fetch('/api/minwon', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'board_like', id: currentBoardPost.id })
+      });
+      const data = await res.json();
+      if (data.success) {
+        currentBoardPost.likes = data.likes;
+        document.getElementById('bdLikesCount').innerText = data.likes;
+        renderBoardPosts();
+      }
+    }
+
+    document.getElementById('boardCommentForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!currentBoardPost) return;
+      const res = await fetch('/api/minwon', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'board_comment',
+          id: currentBoardPost.id,
+          author: document.getElementById('cmAuthor').value.trim(),
+          unitNo: document.getElementById('cmUnit').value.trim(),
+          text: document.getElementById('cmText').value.trim()
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        currentBoardPost.comments = data.comments;
+        document.getElementById('cmText').value = '';
+        renderBoardComments(data.comments);
+        renderBoardPosts();
+      } else {
+        alert(data.message || '댓글 등록 실패');
+      }
+    });
+
+    async function togglePinBoardPost() {
+      if (!currentBoardPost || !boardAdminMode) return;
+      const res = await fetch('/api/minwon', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'board_pin', id: currentBoardPost.id, adminPw: boardAdminPw })
+      });
+      const data = await res.json();
+      if (data.success) {
+        closeBoardModal('boardDetailModal');
+        await loadBoardPosts();
+      } else {
+        alert(data.message || '처리 실패');
+      }
+    }
+
+    async function deleteBoardPost() {
+      if (!currentBoardPost) return;
+      let pin = '';
+      if (!boardAdminMode) {
+        pin = prompt('글 삭제를 위해 등록 시 입력한 비밀번호 4자리를 입력하세요:');
+        if (!pin) return;
+      } else if (!confirm('이 게시글을 삭제하시겠습니까?')) {
+        return;
+      }
+      const res = await fetch('/api/minwon', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'board_delete',
+          id: currentBoardPost.id,
+          pin: pin.trim(),
+          adminPw: boardAdminMode ? boardAdminPw : ''
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        closeBoardModal('boardDetailModal');
+        await loadBoardPosts();
+      } else {
+        alert(data.message || '삭제 실패');
+      }
+    }
+
+    loadBoardPosts();
   </script>
 </body>
 </html>
